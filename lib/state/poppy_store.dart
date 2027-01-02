@@ -157,8 +157,32 @@ class PoppyStore extends ChangeNotifier {
     );
 
     _loaded = true;
+    // Recover original item names for transactions linked to To Buy items
+    // whose notes were overwritten when grouping prior to the `group` field.
+    var recovered = false;
+    final allBuyItems = <String, BuyItem>{
+      for (final item in _items) item.id: item,
+      for (final item in _archivedItems) item.id: item,
+    };
+    for (var i = 0; i < _transactions.length; i++) {
+      final tx = _transactions[i];
+      if (tx.linkedItemId == null) continue;
+      final linked = allBuyItems[tx.linkedItemId!];
+      if (linked == null) continue;
+      if (tx.note != linked.name && tx.group == null) {
+        _transactions[i] = tx.copyWith(
+          note: linked.name,
+          group: tx.note.trim().isNotEmpty ? tx.note.trim() : null,
+        );
+        recovered = true;
+      }
+    }
     notifyListeners();
-    _syncHomeWidget();
+    if (recovered) {
+      await _persist();
+    } else {
+      _syncHomeWidget();
+    }
   }
 
   void _syncHomeWidget() {
