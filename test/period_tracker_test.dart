@@ -75,7 +75,7 @@ void main() {
     // Tap START -> enters Period Tracker Home screen.
     await tester.tap(find.text('START'));
     await tester.pumpAndSettle();
-    expect(find.text('Hello, Friend!'), findsOneWidget);
+    expect(find.text('Pawket'), findsOneWidget);
     expect(find.text('Edit Period Date'), findsOneWidget);
     expect(find.text('Log your\nsymptoms'), findsOneWidget);
     expect(find.text('Planning\na pregnancy'), findsOneWidget);
