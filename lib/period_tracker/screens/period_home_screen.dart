@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../period_models.dart';
 import '../period_store.dart';
 import '../period_theme.dart';
+import '../widgets/mochi_mood_bunny.dart';
 
 class PeriodHomeScreen extends StatefulWidget {
   const PeriodHomeScreen({
@@ -447,9 +448,9 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                                     ),
                                     child: Column(
                                       children: [
-                                        Text(
-                                          mood.emoji,
-                                          style: const TextStyle(fontSize: 22),
+                                        MochiMoodBunny(
+                                          mood: mood,
+                                          size: 36,
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
@@ -774,12 +775,12 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                           ),
                           const SizedBox(height: 4),
                           SizedBox(
-                            height: 24,
+                            height: 28,
                             child: Center(
                               child: log.mood != null
-                                  ? Text(
-                                      log.mood!.emoji,
-                                      style: const TextStyle(fontSize: 18),
+                                  ? MochiMoodBunny(
+                                      mood: log.mood!,
+                                      size: 27,
                                     )
                                   : Container(
                                       width: 6,
@@ -1042,12 +1043,35 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                                     fg: dayLog.flow!.color,
                                   ),
                                 if (dayLog.mood != null)
-                                  _SummaryTag(
-                                    label:
-                                        '${dayLog.mood!.emoji} ${dayLog.mood!.label}',
-                                    bg: dayLog.mood!.color
-                                        .withValues(alpha: 0.16),
-                                    fg: PeriodColors.ink,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: dayLog.mood!.color
+                                          .withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        MochiMoodBunny(
+                                          mood: dayLog.mood!,
+                                          size: 18,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          dayLog.mood!.label,
+                                          style: const TextStyle(
+                                            fontFamily: 'Fredoka',
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: PeriodColors.ink,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ...dayLog.symptoms.map(
                                   (s) => _SummaryTag(

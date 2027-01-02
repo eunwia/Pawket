@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pawket/main.dart';
 import 'package:pawket/period_tracker/period_models.dart';
 import 'package:pawket/period_tracker/period_store.dart';
+import 'package:pawket/period_tracker/widgets/mochi_mood_bunny.dart';
 import 'package:pawket/state/poppy_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -100,13 +101,14 @@ void main() {
     expect(find.text('Heavy'), findsOneWidget);
 
     await tester.tap(find.text('Heavy'));
-    await tester.tap(find.text('😊'));
+    await tester.tap(find.text('Happy'));
     await tester.tap(find.text('Save check-in'));
     await tester.pumpAndSettle();
 
-    // Mood emoji and flow badge appear on Home.
+    // Mood bunny and flow badge appear on Home.
     expect(find.text('Heavy flow'), findsOneWidget);
-    expect(find.text('😊 Happy'), findsOneWidget);
+    expect(find.text('Happy'), findsOneWidget);
+    expect(find.byType(MochiMoodBunny), findsWidgets);
 
     // Switch to Calendar tab.
     await tester.tap(find.text('Calendar'));

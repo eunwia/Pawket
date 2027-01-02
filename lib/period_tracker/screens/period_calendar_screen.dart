@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../period_store.dart';
 import '../period_theme.dart';
+import '../widgets/mochi_mood_bunny.dart';
 
 class PeriodCalendarScreen extends StatefulWidget {
   const PeriodCalendarScreen({
@@ -474,118 +475,140 @@ class _MonthCard extends StatelessWidget {
                       onTap: () => onDayTap(date),
                       behavior: HitTestBehavior.opaque,
                       child: SizedBox(
-                        height: 46,
-                        child: Stack(
-                          alignment: Alignment.center,
+                        height: 54,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Positioned(
-                              top: 2,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  // Base fill: logged period = full color circle, predicted = pastel yellow, fertile = light green.
-                                  if (isPeriod)
-                                    Container(
-                                      width: 32,
-                                      height: 32,
-                                      decoration: BoxDecoration(
-                                        color: flowColor,
-                                        shape: BoxShape.circle,
-                                      ),
-                                    )
-                                  else if (isPredicted)
-                                    Container(
-                                      width: 32,
-                                      height: 32,
-                                      decoration: BoxDecoration(
-                                        color: predictedColor,
-                                        shape: BoxShape.circle,
-                                      ),
-                                    )
-                                  else if (isFertile)
-                                    Container(
-                                      width: 32,
-                                      height: 32,
-                                      decoration: const BoxDecoration(
-                                        color: PeriodColors.mintSoft,
-                                        shape: BoxShape.circle,
+                            // Sushi-calendar style: big Mochi mood bunny above the day number when logged!
+                            if (log.mood != null)
+                              MochiMoodBunny(
+                                mood: log.mood!,
+                                size: 30,
+                              )
+                            else
+                              const SizedBox(height: 2),
+                            Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                // Base fill: logged period = full color circle, predicted = pastel yellow, fertile = light green.
+                                if (isPeriod && log.mood == null)
+                                  Container(
+                                    width: 30,
+                                    height: 30,
+                                    decoration: BoxDecoration(
+                                      color: flowColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  )
+                                else if (isPeriod && log.mood != null)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: 1.5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: flowColor,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      '$dayNum',
+                                      style: const TextStyle(
+                                        fontFamily: 'Fredoka',
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: PeriodColors.white,
                                       ),
                                     ),
+                                  )
+                                else if (isPredicted && log.mood == null)
+                                  Container(
+                                    width: 30,
+                                    height: 30,
+                                    decoration: BoxDecoration(
+                                      color: predictedColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  )
+                                else if (isFertile && log.mood == null)
+                                  Container(
+                                    width: 30,
+                                    height: 30,
+                                    decoration: const BoxDecoration(
+                                      color: PeriodColors.mintSoft,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
 
-                                  // Outlines for unlogged Today (solid) and Tomorrow (broken lines).
-                                  if (!isPeriod && isToday)
-                                    Container(
-                                      width: 32,
-                                      height: 32,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: PeriodColors.berryPink,
-                                          width: 2,
-                                        ),
-                                      ),
-                                    )
-                                  else if (!isPeriod && isTomorrow)
-                                    CustomPaint(
-                                      size: const Size(32, 32),
-                                      painter: _DashedCirclePainter(
+                                // Outlines for unlogged Today (solid) and Tomorrow (broken lines).
+                                if (!isPeriod && isToday && log.mood == null)
+                                  Container(
+                                    width: 30,
+                                    height: 30,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
                                         color: PeriodColors.berryPink,
+                                        width: 2,
                                       ),
                                     ),
+                                  )
+                                else if (!isPeriod &&
+                                    isTomorrow &&
+                                    log.mood == null)
+                                  CustomPaint(
+                                    size: const Size(30, 30),
+                                    painter: _DashedCirclePainter(
+                                      color: PeriodColors.berryPink,
+                                    ),
+                                  ),
 
-                                  // Subtle selection halo when tapping a non-period day.
-                                  if (isSelected &&
-                                      !isPeriod &&
-                                      !isToday &&
-                                      !isTomorrow)
-                                    Container(
-                                      width: 32,
-                                      height: 32,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: PeriodColors.ink
-                                              .withValues(alpha: 0.35),
-                                          width: 1.5,
-                                        ),
+                                // Subtle selection halo when tapping a non-period day.
+                                if (isSelected &&
+                                    !isPeriod &&
+                                    !isToday &&
+                                    !isTomorrow &&
+                                    log.mood == null)
+                                  Container(
+                                    width: 30,
+                                    height: 30,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: PeriodColors.ink
+                                            .withValues(alpha: 0.35),
+                                        width: 1.5,
                                       ),
                                     ),
+                                  ),
 
+                                if (!(isPeriod && log.mood != null))
                                   Text(
                                     '$dayNum',
                                     style: TextStyle(
                                       fontFamily: 'Fredoka',
-                                      fontSize: 13.5,
+                                      fontSize:
+                                          log.mood != null ? 11.5 : 13.5,
                                       fontWeight:
                                           (isPeriod || isToday || isSelected)
                                               ? FontWeight.w700
                                               : FontWeight.w500,
                                       color: isPeriod
                                           ? PeriodColors.white
-                                          : PeriodColors.ink,
+                                          : isToday
+                                              ? PeriodColors.berryPink
+                                              : PeriodColors.ink,
                                     ),
                                   ),
-                                ],
-                              ),
+                              ],
                             ),
-                            if (log.mood != null)
-                              Positioned(
-                                bottom: 0,
-                                child: Text(
-                                  log.mood!.emoji,
-                                  style: const TextStyle(fontSize: 10.5),
-                                ),
-                              )
-                            else if (hasLog && !isPeriod)
-                              Positioned(
-                                bottom: 3,
-                                child: Container(
-                                  width: 4.5,
-                                  height: 4.5,
-                                  decoration: const BoxDecoration(
-                                    color: PeriodColors.lavender,
-                                    shape: BoxShape.circle,
-                                  ),
+                            if (log.mood == null && hasLog && !isPeriod)
+                              Container(
+                                width: 4.5,
+                                height: 4.5,
+                                margin: const EdgeInsets.only(top: 1),
+                                decoration: const BoxDecoration(
+                                  color: PeriodColors.lavender,
+                                  shape: BoxShape.circle,
                                 ),
                               ),
                           ],
