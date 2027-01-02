@@ -452,67 +452,87 @@ class _MonthCard extends StatelessWidget {
                   final isPredicted = store.isPredictedPeriodDay(date);
                   final isFertile =
                       store.planningPregnancy && store.isFertileDay(date);
-                  final hasLog = store.hasLogForDate(date);
+                  final log = store.logForDate(date);
+                  final flowColor = log.flow?.color ?? PeriodColors.berryPink;
+                  final hasLog = !log.isEmpty;
 
                   return Expanded(
                     child: GestureDetector(
                       onTap: () => onDayTap(date),
                       behavior: HitTestBehavior.opaque,
                       child: SizedBox(
-                        height: 40,
+                        height: 46,
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
-                            if (isSelected)
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: const BoxDecoration(
-                                  color: PeriodColors.berryPink,
-                                  shape: BoxShape.circle,
-                                ),
-                              )
-                            else if (isPeriod)
-                              CustomPaint(
-                                size: const Size(34, 34),
-                                painter: _DashedCirclePainter(
-                                  color: PeriodColors.berryPink,
-                                ),
-                              )
-                            else if (isPredicted)
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: const BoxDecoration(
-                                  color: PeriodColors.berryPinkTint,
-                                  shape: BoxShape.circle,
-                                ),
-                              )
-                            else if (isFertile)
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: const BoxDecoration(
-                                  color: PeriodColors.mintSoft,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            Text(
-                              '$dayNum',
-                              style: TextStyle(
-                                fontFamily: 'Fredoka',
-                                fontSize: 14.5,
-                                fontWeight: (isSelected || isPeriod)
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: isSelected
-                                    ? PeriodColors.white
-                                    : PeriodColors.ink,
+                            Positioned(
+                              top: 2,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  if (isSelected)
+                                    Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: BoxDecoration(
+                                        color: isPeriod
+                                            ? flowColor
+                                            : PeriodColors.berryPink,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    )
+                                  else if (isPeriod)
+                                    CustomPaint(
+                                      size: const Size(32, 32),
+                                      painter: _DashedCirclePainter(
+                                        color: flowColor,
+                                      ),
+                                    )
+                                  else if (isPredicted)
+                                    Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: const BoxDecoration(
+                                        color: PeriodColors.berryPinkTint,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    )
+                                  else if (isFertile)
+                                    Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: const BoxDecoration(
+                                        color: PeriodColors.mintSoft,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  Text(
+                                    '$dayNum',
+                                    style: TextStyle(
+                                      fontFamily: 'Fredoka',
+                                      fontSize: 13.5,
+                                      fontWeight: (isSelected || isPeriod)
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: isSelected
+                                          ? PeriodColors.white
+                                          : PeriodColors.ink,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            if (hasLog && !isSelected)
+                            if (log.mood != null)
                               Positioned(
-                                bottom: 2,
+                                bottom: 0,
+                                child: Text(
+                                  log.mood!.emoji,
+                                  style: const TextStyle(fontSize: 10.5),
+                                ),
+                              )
+                            else if (hasLog && !isSelected)
+                              Positioned(
+                                bottom: 3,
                                 child: Container(
                                   width: 4.5,
                                   height: 4.5,
@@ -637,33 +657,48 @@ class _CalendarLegend extends StatelessWidget {
       runSpacing: 8,
       children: [
         _legendItem(
-          child: CustomPaint(
-            size: const Size(16, 16),
-            painter: _DashedCirclePainter(color: PeriodColors.berryPink),
+          child: Container(
+            width: 12,
+            height: 12,
+            decoration: const BoxDecoration(
+              color: Color(0xFFF48FB1),
+              shape: BoxShape.circle,
+            ),
           ),
-          label: 'Logged period',
+          label: 'Light',
         ),
         _legendItem(
           child: Container(
-            width: 16,
-            height: 16,
+            width: 12,
+            height: 12,
+            decoration: const BoxDecoration(
+              color: Color(0xFFD83E67),
+              shape: BoxShape.circle,
+            ),
+          ),
+          label: 'Medium',
+        ),
+        _legendItem(
+          child: Container(
+            width: 12,
+            height: 12,
+            decoration: const BoxDecoration(
+              color: Color(0xFFC62828),
+              shape: BoxShape.circle,
+            ),
+          ),
+          label: 'Heavy',
+        ),
+        _legendItem(
+          child: Container(
+            width: 14,
+            height: 14,
             decoration: const BoxDecoration(
               color: PeriodColors.berryPinkTint,
               shape: BoxShape.circle,
             ),
           ),
           label: 'Predicted',
-        ),
-        _legendItem(
-          child: Container(
-            width: 8,
-            height: 8,
-            decoration: const BoxDecoration(
-              color: PeriodColors.lavender,
-              shape: BoxShape.circle,
-            ),
-          ),
-          label: 'Symptoms / mood',
         ),
       ],
     );

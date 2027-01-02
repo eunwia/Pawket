@@ -286,198 +286,15 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
     );
   }
 
-  void _showSymptomSheet() {
+  /// Unified daily check-in: asks for flow (light pink, medium pink, heavy red),
+  /// mood emoji ("How do you feel?"), symptoms, and optional note.
+  void _showCheckInSheet() {
     final store = widget.store;
     final date = PeriodStore.dateOnly(widget.selectedDate);
     final existing = store.logForDate(date);
-    final selectedSymptoms = existing.symptoms.toSet();
     PeriodFlow? selectedFlow = existing.flow;
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: PeriodColors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 18, 22, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      'Log symptoms · ${PeriodStore.monthName(date.month).substring(0, 3)} ${date.day}',
-                      style: const TextStyle(
-                        fontFamily: 'Fredoka',
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
-                        color: PeriodColors.ink,
-                      ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Flow intensity',
-                  style: TextStyle(
-                    fontFamily: 'Fredoka',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: PeriodColors.mutedInk,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: PeriodFlow.values.map((flow) {
-                    final active = selectedFlow == flow;
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: ChoiceChip(
-                          label: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                flow.icon,
-                                size: 15,
-                                color: active
-                                    ? PeriodColors.white
-                                    : PeriodColors.berryPink,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(flow.label),
-                            ],
-                          ),
-                          selected: active,
-                          selectedColor: PeriodColors.berryPink,
-                          backgroundColor: PeriodColors.berryPinkTint,
-                          labelStyle: TextStyle(
-                            fontFamily: 'Fredoka',
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: active
-                                ? PeriodColors.white
-                                : PeriodColors.ink,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            side: BorderSide.none,
-                          ),
-                          showCheckmark: false,
-                          onSelected: (val) => setModalState(
-                            () => selectedFlow = val ? flow : null,
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Symptoms',
-                  style: TextStyle(
-                    fontFamily: 'Fredoka',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: PeriodColors.mutedInk,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: PeriodSymptom.values.map((symptom) {
-                    final active = selectedSymptoms.contains(symptom);
-                    return FilterChip(
-                      avatar: Icon(
-                        symptom.icon,
-                        size: 16,
-                        color: active
-                            ? PeriodColors.white
-                            : PeriodColors.lavender,
-                      ),
-                      label: Text(symptom.label),
-                      selected: active,
-                      selectedColor: PeriodColors.lavender,
-                      backgroundColor: PeriodColors.lavenderSoft,
-                      showCheckmark: false,
-                      labelStyle: TextStyle(
-                        fontFamily: 'Fredoka',
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w500,
-                        color: active ? PeriodColors.white : PeriodColors.ink,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: BorderSide.none,
-                      ),
-                      onSelected: (val) => setModalState(() {
-                        if (val) {
-                          selectedSymptoms.add(symptom);
-                        } else {
-                          selectedSymptoms.remove(symptom);
-                        }
-                      }),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      await store.saveDayLog(
-                        date,
-                        existing.copyWith(
-                          flow: selectedFlow,
-                          clearFlow: selectedFlow == null,
-                          symptoms: selectedSymptoms.toList(),
-                        ),
-                      );
-                      if (context.mounted) Navigator.pop(context);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: PeriodColors.berryPink,
-                      foregroundColor: PeriodColors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                    ),
-                    child: const Text(
-                      'Save symptoms',
-                      style: TextStyle(
-                        fontFamily: 'Fredoka',
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _showMoodSheet() {
-    final store = widget.store;
-    final date = PeriodStore.dateOnly(widget.selectedDate);
-    final existing = store.logForDate(date);
     PeriodMood? selectedMood = existing.mood;
+    final selectedSymptoms = existing.symptoms.toSet();
     final noteController = TextEditingController(text: existing.note);
 
     showModalBottomSheet<void>(
@@ -493,203 +310,282 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
             bottom: MediaQuery.of(context).viewInsets.bottom,
           ),
           child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 18, 22, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Text(
-                        'How do you feel?',
-                        style: TextStyle(
-                          fontFamily: 'Fredoka',
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: PeriodColors.ink,
-                        ),
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.close_rounded),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: PeriodMood.values.map((mood) {
-                      final active = selectedMood == mood;
-                      return GestureDetector(
-                        onTap: () => setModalState(() {
-                          selectedMood = active ? null : mood;
-                        }),
-                        child: Container(
-                          width: 96,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(
-                            color: active
-                                ? mood.color.withValues(alpha: 0.22)
-                                : PeriodColors.trackGray.withValues(alpha: 0.45),
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: active ? mood.color : Colors.transparent,
-                              width: 2,
-                            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.85,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Text(
+                          'How do you feel?',
+                          style: TextStyle(
+                            fontFamily: 'Fredoka',
+                            fontSize: 21,
+                            fontWeight: FontWeight.w700,
+                            color: PeriodColors.ink,
                           ),
-                          child: Column(
-                            children: [
-                              Icon(mood.icon, color: mood.color, size: 28),
-                              const SizedBox(height: 4),
-                              Text(
-                                mood.label,
-                                style: const TextStyle(
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                      ],
+                    ),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 6),
+
+                            // Flow intensity: Light (soft pink), Medium (pink), Heavy (red).
+                            const Text(
+                              'Flow',
+                              style: TextStyle(
+                                fontFamily: 'Fredoka',
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: PeriodColors.mutedInk,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: PeriodFlow.values.map((flow) {
+                                final active = selectedFlow == flow;
+                                return Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                    ),
+                                    child: ChoiceChip(
+                                      label: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            flow.icon,
+                                            size: 16,
+                                            color: active
+                                                ? PeriodColors.white
+                                                : flow.color,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(flow.label),
+                                        ],
+                                      ),
+                                      selected: active,
+                                      selectedColor: flow.color,
+                                      backgroundColor: flow.softBg,
+                                      labelStyle: TextStyle(
+                                        fontFamily: 'Fredoka',
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: active
+                                            ? PeriodColors.white
+                                            : flow.color,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(14),
+                                        side: BorderSide.none,
+                                      ),
+                                      showCheckmark: false,
+                                      onSelected: (val) => setModalState(
+                                        () => selectedFlow = val ? flow : null,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: 16),
+
+                            // Mood selector with emojis.
+                            const Text(
+                              'Mood',
+                              style: TextStyle(
+                                fontFamily: 'Fredoka',
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: PeriodColors.mutedInk,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: PeriodMood.values.map((mood) {
+                                final active = selectedMood == mood;
+                                return GestureDetector(
+                                  onTap: () => setModalState(() {
+                                    selectedMood = active ? null : mood;
+                                  }),
+                                  child: Container(
+                                    width: 96,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: active
+                                          ? mood.color.withValues(alpha: 0.22)
+                                          : PeriodColors.trackGray
+                                              .withValues(alpha: 0.45),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: active
+                                            ? mood.color
+                                            : Colors.transparent,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Text(
+                                          mood.emoji,
+                                          style: const TextStyle(fontSize: 22),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          mood.label,
+                                          style: const TextStyle(
+                                            fontFamily: 'Fredoka',
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w600,
+                                            color: PeriodColors.ink,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: 16),
+
+                            // Symptoms.
+                            const Text(
+                              'Symptoms',
+                              style: TextStyle(
+                                fontFamily: 'Fredoka',
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: PeriodColors.mutedInk,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: PeriodSymptom.values.map((symptom) {
+                                final active =
+                                    selectedSymptoms.contains(symptom);
+                                return FilterChip(
+                                  avatar: Icon(
+                                    symptom.icon,
+                                    size: 16,
+                                    color: active
+                                        ? PeriodColors.white
+                                        : PeriodColors.lavender,
+                                  ),
+                                  label: Text(symptom.label),
+                                  selected: active,
+                                  selectedColor: PeriodColors.lavender,
+                                  backgroundColor: PeriodColors.lavenderSoft,
+                                  showCheckmark: false,
+                                  labelStyle: TextStyle(
+                                    fontFamily: 'Fredoka',
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: active
+                                        ? PeriodColors.white
+                                        : PeriodColors.ink,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                    side: BorderSide.none,
+                                  ),
+                                  onSelected: (val) => setModalState(() {
+                                    if (val) {
+                                      selectedSymptoms.add(symptom);
+                                    } else {
+                                      selectedSymptoms.remove(symptom);
+                                    }
+                                  }),
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: 14),
+
+                            TextField(
+                              controller: noteController,
+                              maxLines: 2,
+                              decoration: InputDecoration(
+                                hintText: 'Add a quick note (optional)...',
+                                hintStyle: const TextStyle(
                                   fontFamily: 'Fredoka',
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: PeriodColors.ink,
+                                  color: PeriodColors.mutedInk,
+                                ),
+                                filled: true,
+                                fillColor: PeriodColors.trackGray
+                                    .withValues(alpha: 0.45),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  borderSide: BorderSide.none,
                                 ),
                               ),
-                            ],
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          await store.saveDayLog(
+                            date,
+                            existing.copyWith(
+                              flow: selectedFlow,
+                              clearFlow: selectedFlow == null,
+                              mood: selectedMood,
+                              clearMood: selectedMood == null,
+                              symptoms: selectedSymptoms.toList(),
+                              note: noteController.text.trim(),
+                            ),
+                          );
+                          if (context.mounted) Navigator.pop(context);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: PeriodColors.berryPink,
+                          foregroundColor: PeriodColors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
                           ),
                         ),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 14),
-                  TextField(
-                    controller: noteController,
-                    maxLines: 2,
-                    decoration: InputDecoration(
-                      hintText: 'Add a quick note (optional)...',
-                      hintStyle: const TextStyle(
-                        fontFamily: 'Fredoka',
-                        color: PeriodColors.mutedInk,
-                      ),
-                      filled: true,
-                      fillColor: PeriodColors.trackGray.withValues(alpha: 0.45),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        await store.saveDayLog(
-                          date,
-                          existing.copyWith(
-                            mood: selectedMood,
-                            clearMood: selectedMood == null,
-                            note: noteController.text.trim(),
+                        child: const Text(
+                          'Save check-in',
+                          style: TextStyle(
+                            fontFamily: 'Fredoka',
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w600,
                           ),
-                        );
-                        if (context.mounted) Navigator.pop(context);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: PeriodColors.berryPink,
-                        foregroundColor: PeriodColors.white,
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
                         ),
                       ),
-                      child: const Text(
-                        'Save mood',
-                        style: TextStyle(
-                          fontFamily: 'Fredoka',
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _showPregnancySheet() {
-    final store = widget.store;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: PeriodColors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 18, 22, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Text(
-                      'Planning a pregnancy',
-                      style: TextStyle(
-                        fontFamily: 'Fredoka',
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: PeriodColors.ink,
-                      ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close_rounded),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'When enabled, your calendar highlights estimated fertile windows and ovulation days based on your cycle length.',
-                  style: TextStyle(
-                    fontFamily: 'Fredoka',
-                    fontSize: 14,
-                    color: PeriodColors.mutedInk,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: PeriodColors.mintSoft,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'Show fertile window',
-                      style: TextStyle(
-                        fontFamily: 'Fredoka',
-                        fontWeight: FontWeight.w600,
-                        color: PeriodColors.ink,
-                      ),
-                    ),
-                    activeThumbColor: PeriodColors.berryPink,
-                    value: store.planningPregnancy,
-                    onChanged: (val) async {
-                      await store.setPlanningPregnancy(val);
-                      setModalState(() {});
-                    },
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -701,12 +597,17 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
   Widget build(BuildContext context) {
     final store = widget.store;
     final selected = PeriodStore.dateOnly(widget.selectedDate);
+    final today = PeriodStore.dateOnly(DateTime.now());
+    final isTodaySelected =
+        PeriodStore.dateKey(selected) == PeriodStore.dateKey(today);
     final weekDays = _weekAround(selected);
     final cycleDay = store.cycleDayFor(selected);
     final periodDayNum = store.periodDayNumberFor(selected);
     final cycleLen = store.effectiveCycleLength;
     final dayLog = store.logForDate(selected);
     final daysUntilNext = store.daysUntilNextPeriod(selected);
+    final nextDate = store.nextPredictedPeriodStart;
+    final isLogged = store.isPeriodDay(selected);
 
     final circleTitle = periodDayNum != null
         ? 'Day $periodDayNum'
@@ -721,6 +622,13 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
     final progress = cycleDay != null
         ? (cycleDay / cycleLen).clamp(0.08, 1.0)
         : 0.25;
+    final activeColor = dayLog.flow?.color ?? PeriodColors.berryPink;
+
+    final logButtonLabel = isLogged
+        ? 'Logged ✓ · Update Check-in'
+        : isTodaySelected
+            ? 'Log Today as Period'
+            : 'Log ${PeriodStore.monthName(selected.month).substring(0, 3)} ${selected.day} as Period';
 
     return SafeArea(
       bottom: false,
@@ -802,7 +710,7 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
 
             // Month label.
             Text(
@@ -814,9 +722,9 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                 color: PeriodColors.ink,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
 
-            // 7-day week strip matching the peg.
+            // 7-day week strip showing flow color dots & mood emojis.
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: weekDays.map((day) {
@@ -824,6 +732,8 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                     PeriodStore.dateKey(selected);
                 final isPeriod = store.isPeriodDay(day);
                 final isPredicted = store.isPredictedPeriodDay(day);
+                final log = store.logForDate(day);
+                final dotColor = log.flow?.color ?? PeriodColors.berryPink;
 
                 return Expanded(
                   child: GestureDetector(
@@ -831,10 +741,10 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 160),
                       margin: const EdgeInsets.symmetric(horizontal: 2),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? PeriodColors.berryPink
+                            ? activeColor
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -844,38 +754,47 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                             '${day.day}',
                             style: TextStyle(
                               fontFamily: 'Fredoka',
-                              fontSize: 16.5,
+                              fontSize: 16,
                               fontWeight: FontWeight.w600,
                               color: isSelected
                                   ? PeriodColors.white
                                   : PeriodColors.ink,
                             ),
                           ),
-                          const SizedBox(height: 2),
                           Text(
                             _shortWeekdays[day.weekday - 1],
                             style: TextStyle(
                               fontFamily: 'Fredoka',
-                              fontSize: 12,
+                              fontSize: 11.5,
                               fontWeight: FontWeight.w500,
                               color: isSelected
                                   ? PeriodColors.white.withValues(alpha: 0.9)
                                   : PeriodColors.mutedInk,
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Container(
-                            width: 5,
-                            height: 5,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: isPeriod
-                                  ? (isSelected
-                                      ? PeriodColors.white
-                                      : PeriodColors.berryPink)
-                                  : isPredicted
-                                      ? PeriodColors.berryPinkSoft
-                                      : Colors.transparent,
+                          const SizedBox(height: 3),
+                          SizedBox(
+                            height: 15,
+                            child: Center(
+                              child: log.mood != null
+                                  ? Text(
+                                      log.mood!.emoji,
+                                      style: const TextStyle(fontSize: 11.5),
+                                    )
+                                  : Container(
+                                      width: 5.5,
+                                      height: 5.5,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: isPeriod
+                                            ? (isSelected
+                                                ? PeriodColors.white
+                                                : dotColor)
+                                            : isPredicted
+                                                ? PeriodColors.berryPinkSoft
+                                                : Colors.transparent,
+                                      ),
+                                    ),
                             ),
                           ),
                         ],
@@ -885,25 +804,27 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                 );
               }).toList(),
             ),
-            const SizedBox(height: 26),
+            const SizedBox(height: 18),
 
-            // Big circular berry-pink cycle badge with outer arc & droplets.
+            // Big circular cycle badge colored by selected day's flow.
             SizedBox(
-              width: 262,
-              height: 262,
+              width: 256,
+              height: 256,
               child: CustomPaint(
-                painter: _CycleRingPainter(progress: progress),
+                painter: _CycleRingPainter(
+                  progress: progress,
+                  color: activeColor,
+                ),
                 child: Center(
                   child: Container(
-                    width: 210,
-                    height: 210,
+                    width: 206,
+                    height: 206,
                     decoration: BoxDecoration(
-                      color: PeriodColors.berryPink,
+                      color: activeColor,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color:
-                              PeriodColors.berryPink.withValues(alpha: 0.34),
+                          color: activeColor.withValues(alpha: 0.34),
                           blurRadius: 24,
                           offset: const Offset(0, 10),
                         ),
@@ -948,13 +869,13 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                               color: PeriodColors.white,
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Edit Period Date',
                               style: TextStyle(
                                 fontFamily: 'Fredoka',
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
-                                color: PeriodColors.berryPink,
+                                color: activeColor,
                               ),
                             ),
                           ),
@@ -967,257 +888,239 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
             ),
             const SizedBox(height: 16),
 
-            // One-tap "Log Today" button that logs period day & opens "How do you feel?".
-            Builder(
-              builder: (context) {
-                final today = PeriodStore.dateOnly(DateTime.now());
-                final isTodaySelected =
-                    PeriodStore.dateKey(selected) == PeriodStore.dateKey(today);
-                final isLogged = store.isPeriodDay(selected);
-                final label = isLogged
-                    ? 'Logged ✓ · How do you feel?'
-                    : isTodaySelected
-                        ? 'Log Today as Period'
-                        : 'Log ${PeriodStore.monthName(selected.month).substring(0, 3)} ${selected.day} as Period';
-
-                return SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () async {
-                      if (!isLogged) {
-                        await store.togglePeriodDate(selected);
-                      }
-                      if (!context.mounted) return;
-                      _showMoodSheet();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isLogged
-                          ? PeriodColors.white
-                          : PeriodColors.berryPink,
-                      foregroundColor: isLogged
-                          ? PeriodColors.berryPink
-                          : PeriodColors.white,
-                      elevation: isLogged ? 1 : 4,
-                      shadowColor:
-                          PeriodColors.berryPink.withValues(alpha: 0.32),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 14,
-                        horizontal: 20,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                    ),
-                    icon: Icon(
-                      isLogged
-                          ? Icons.sentiment_satisfied_rounded
-                          : Icons.water_drop_rounded,
-                      size: 20,
-                    ),
-                    label: Text(
-                      label,
-                      style: const TextStyle(
-                        fontFamily: 'Fredoka',
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+            // One-tap Log Today button -> logs period day & opens check-in (flow, mood, symptoms).
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  if (!isLogged) {
+                    await store.togglePeriodDate(selected);
+                  }
+                  if (!mounted) return;
+                  _showCheckInSheet();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      isLogged ? PeriodColors.white : PeriodColors.berryPink,
+                  foregroundColor:
+                      isLogged ? PeriodColors.berryPink : PeriodColors.white,
+                  elevation: isLogged ? 1 : 4,
+                  shadowColor: PeriodColors.berryPink.withValues(alpha: 0.32),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 20,
                   ),
-                );
-              },
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                ),
+                icon: Icon(
+                  isLogged
+                      ? Icons.edit_note_rounded
+                      : Icons.water_drop_rounded,
+                  size: 21,
+                ),
+                label: Text(
+                  logButtonLabel,
+                  style: const TextStyle(
+                    fontFamily: 'Fredoka',
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
 
-            // 3 Quick-action white cards with Mochi mascots side by side.
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: _QuickCard(
-                    title: 'Log your\nsymptoms',
-                    onTap: _showSymptomSheet,
-                    badge: SizedBox(
-                      width: 54,
-                      height: 54,
-                      child: Image.asset(
-                        'assets/mochi/mochi-heating-pad.png',
-                        fit: BoxFit.contain,
-                      ),
+            // Card 1: Daily Check-in Summary (flow, mood emoji, symptoms, note).
+            GestureDetector(
+              onTap: _showCheckInSheet,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: PeriodColors.white,
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: [
+                    BoxShadow(
+                      color: PeriodColors.ink.withValues(alpha: 0.05),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
                     ),
-                    subtitle: dayLog.symptoms.isNotEmpty
-                        ? '${dayLog.symptoms.length} logged'
-                        : null,
-                  ),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _QuickCard(
-                    title: 'Planning\na pregnancy',
-                    onTap: _showPregnancySheet,
-                    badge: SizedBox(
-                      width: 54,
-                      height: 54,
-                      child: Image.asset(
-                        'assets/mochi/mochi-warm-heater.png',
-                        fit: BoxFit.contain,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        color: PeriodColors.berryPinkTint,
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                    ),
-                    subtitle: store.planningPregnancy ? 'Active' : null,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _QuickCard(
-                    title: 'How do you\nfeel?',
-                    onTap: _showMoodSheet,
-                    badge: SizedBox(
-                      width: 54,
-                      height: 54,
                       child: Image.asset(
                         dayLog.mood != null
                             ? 'assets/mochi/mochi-happy.png'
-                            : 'assets/mochi/mochi-write.png',
+                            : 'assets/mochi/mochi-heating-pad.png',
                         fit: BoxFit.contain,
                       ),
                     ),
-                    subtitle: dayLog.mood?.label,
-                  ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                isTodaySelected
+                                    ? "Today's check-in"
+                                    : '${PeriodStore.monthName(selected.month).substring(0, 3)} ${selected.day} check-in',
+                                style: const TextStyle(
+                                  fontFamily: 'Fredoka',
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: PeriodColors.ink,
+                                ),
+                              ),
+                              const Spacer(),
+                              const Text(
+                                'Edit',
+                                style: TextStyle(
+                                  fontFamily: 'Fredoka',
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: PeriodColors.berryPink,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          if (dayLog.isEmpty)
+                            const Text(
+                              'Tap to log flow, mood & symptoms',
+                              style: TextStyle(
+                                fontFamily: 'Fredoka',
+                                fontSize: 13,
+                                color: PeriodColors.mutedInk,
+                              ),
+                            )
+                          else ...[
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                if (dayLog.flow != null)
+                                  _SummaryTag(
+                                    label: '${dayLog.flow!.label} flow',
+                                    bg: dayLog.flow!.softBg,
+                                    fg: dayLog.flow!.color,
+                                  ),
+                                if (dayLog.mood != null)
+                                  _SummaryTag(
+                                    label:
+                                        '${dayLog.mood!.emoji} ${dayLog.mood!.label}',
+                                    bg: dayLog.mood!.color
+                                        .withValues(alpha: 0.16),
+                                    fg: PeriodColors.ink,
+                                  ),
+                                ...dayLog.symptoms.map(
+                                  (s) => _SummaryTag(
+                                    label: s.label,
+                                    bg: PeriodColors.lavenderSoft,
+                                    fg: PeriodColors.lavender,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (dayLog.note.isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                dayLog.note,
+                                style: const TextStyle(
+                                  fontFamily: 'Fredoka',
+                                  fontSize: 12.5,
+                                  color: PeriodColors.mutedInk,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
+            const SizedBox(height: 12),
 
-            // Quick status pill when a period day or log exists on selected date.
-            if (store.isPeriodDay(selected) ||
-                dayLog.flow != null ||
-                dayLog.symptoms.isNotEmpty ||
-                dayLog.note.isNotEmpty) ...[
-              const SizedBox(height: 18),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: PeriodColors.white.withValues(alpha: 0.92),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+            // Card 2: Cycle Overview & Fertility Window toggle.
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+              decoration: BoxDecoration(
+                color: PeriodColors.white,
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: [
+                  BoxShadow(
+                    color: PeriodColors.ink.withValues(alpha: 0.05),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      color: store.planningPregnancy
+                          ? PeriodColors.mintSoft
+                          : PeriodColors.lavenderSoft,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Image.asset(
+                      'assets/mochi/mochi-warm-heater.png',
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          Icons.water_drop_rounded,
-                          size: 17,
-                          color: PeriodColors.berryPink,
+                        const Text(
+                          'Show fertility window',
+                          style: TextStyle(
+                            fontFamily: 'Fredoka',
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: PeriodColors.ink,
+                          ),
                         ),
-                        const SizedBox(width: 6),
                         Text(
-                          '${PeriodStore.monthName(selected.month)} ${selected.day} summary',
+                          nextDate != null
+                              ? 'Next est. ${PeriodStore.monthName(nextDate.month).substring(0, 3)} ${nextDate.day} · Avg ${store.effectiveCycleLength}d cycle'
+                              : 'Highlight fertile days on calendar',
                           style: const TextStyle(
                             fontFamily: 'Fredoka',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: PeriodColors.ink,
+                            fontSize: 12,
+                            color: PeriodColors.mutedInk,
                           ),
                         ),
                       ],
                     ),
-                    if (dayLog.flow != null || dayLog.symptoms.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          if (dayLog.flow != null)
-                            _SummaryTag(
-                              label: '${dayLog.flow!.label} flow',
-                              bg: PeriodColors.berryPinkTint,
-                              fg: PeriodColors.berryPink,
-                            ),
-                          ...dayLog.symptoms.map(
-                            (s) => _SummaryTag(
-                              label: s.label,
-                              bg: PeriodColors.lavenderSoft,
-                              fg: PeriodColors.lavender,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    if (dayLog.note.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        dayLog.note,
-                        style: const TextStyle(
-                          fontFamily: 'Fredoka',
-                          fontSize: 13,
-                          color: PeriodColors.mutedInk,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickCard extends StatelessWidget {
-  const _QuickCard({
-    required this.title,
-    required this.badge,
-    required this.onTap,
-    this.subtitle,
-  });
-
-  final String title;
-  final Widget badge;
-  final VoidCallback onTap;
-  final String? subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 136,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-        decoration: BoxDecoration(
-          color: PeriodColors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: PeriodColors.ink.withValues(alpha: 0.06),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'Fredoka',
-                fontSize: 13,
-                height: 1.2,
-                fontWeight: FontWeight.w600,
-                color: PeriodColors.ink,
-              ),
-            ),
-            badge,
-            Text(
-              subtitle ?? ' ',
-              style: const TextStyle(
-                fontFamily: 'Fredoka',
-                fontSize: 10.5,
-                fontWeight: FontWeight.w500,
-                color: PeriodColors.mutedInk,
+                  ),
+                  Switch(
+                    activeThumbColor: PeriodColors.berryPink,
+                    value: store.planningPregnancy,
+                    onChanged: store.setPlanningPregnancy,
+                  ),
+                ],
               ),
             ),
           ],
@@ -1260,17 +1163,17 @@ class _SummaryTag extends StatelessWidget {
 }
 
 class _CycleRingPainter extends CustomPainter {
-  _CycleRingPainter({required this.progress});
+  _CycleRingPainter({required this.progress, required this.color});
   final double progress;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2 - 10;
 
-    // Subtle faded arc background.
     final bgPaint = Paint()
-      ..color = PeriodColors.berryPink.withValues(alpha: 0.14)
+      ..color = color.withValues(alpha: 0.14)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 6
       ..strokeCap = StrokeCap.round;
@@ -1282,9 +1185,8 @@ class _CycleRingPainter extends CustomPainter {
       bgPaint,
     );
 
-    // Active arc matching the peg.
     final arcPaint = Paint()
-      ..color = PeriodColors.berryPink
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 6
       ..strokeCap = StrokeCap.round;
@@ -1296,7 +1198,6 @@ class _CycleRingPainter extends CustomPainter {
       arcPaint,
     );
 
-    // Two little berry-pink droplets at top-left.
     _drawDrop(canvas, Offset(center.dx - 78, center.dy - 78), 11, -0.5);
     _drawDrop(canvas, Offset(center.dx - 55, center.dy - 92), 7.5, -0.2);
   }
@@ -1310,11 +1211,11 @@ class _CycleRingPainter extends CustomPainter {
       ..cubicTo(size * 0.85, 0, size * 0.75, size, 0, size)
       ..cubicTo(-size * 0.75, size, -size * 0.85, 0, 0, -size)
       ..close();
-    canvas.drawPath(path, Paint()..color = PeriodColors.berryPink);
+    canvas.drawPath(path, Paint()..color = color);
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant _CycleRingPainter oldDelegate) =>
-      oldDelegate.progress != progress;
+      oldDelegate.progress != progress || oldDelegate.color != color;
 }

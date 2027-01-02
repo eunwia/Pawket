@@ -204,7 +204,7 @@ class PeriodProfileScreen extends StatelessWidget {
                   child: SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text(
-                      'Planning a pregnancy',
+                      'Show fertility window',
                       style: TextStyle(
                         fontFamily: 'Fredoka',
                         fontSize: 15,
@@ -213,7 +213,7 @@ class PeriodProfileScreen extends StatelessWidget {
                       ),
                     ),
                     subtitle: const Text(
-                      'Highlight fertile windows on calendar',
+                      'Highlight fertile days on calendar',
                       style: TextStyle(
                         fontFamily: 'Fredoka',
                         fontSize: 12.5,

@@ -77,17 +77,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pawket'), findsOneWidget);
     expect(find.text('Edit Period Date'), findsOneWidget);
-    expect(find.text('Log your\nsymptoms'), findsOneWidget);
-    expect(find.text('Planning\na pregnancy'), findsOneWidget);
-    expect(find.text('How do you\nfeel?'), findsOneWidget);
+    expect(find.text("Today's check-in"), findsOneWidget);
+    expect(find.text('Show fertility window'), findsOneWidget);
+    expect(find.text('Planning a pregnancy'), findsNothing);
 
-    // Tap one-tap Log Today as Period -> logs Day 1 AND opens How do you feel? prompt.
+    // Tap one-tap Log Today as Period -> logs Day 1 AND opens unified check-in sheet.
     await tester.tap(find.text('Log Today as Period'));
     await tester.pumpAndSettle();
     expect(find.text('Day 1'), findsOneWidget);
-    expect(find.text('Save mood'), findsOneWidget);
-    await tester.tap(find.text('Save mood'));
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Medium'), findsOneWidget);
+    expect(find.text('Heavy'), findsOneWidget);
+
+    await tester.tap(find.text('Heavy'));
+    await tester.tap(find.text('😊'));
+    await tester.tap(find.text('Save check-in'));
     await tester.pumpAndSettle();
+
+    // Mood emoji and flow badge appear on Home.
+    expect(find.text('Heavy flow'), findsOneWidget);
+    expect(find.text('😊 Happy'), findsOneWidget);
 
     // Switch to Calendar tab.
     await tester.tap(find.text('Calendar'));

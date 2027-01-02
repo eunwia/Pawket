@@ -1,13 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 
 enum PeriodFlow {
-  light('Light', Icons.water_drop_outlined),
-  medium('Medium', Icons.water_drop_rounded),
-  heavy('Heavy', Icons.opacity_rounded);
+  light(
+    'Light',
+    Icons.water_drop_outlined,
+    Color(0xFFF48FB1),
+    Color(0xFFFCE4EC),
+  ),
+  medium(
+    'Medium',
+    Icons.water_drop_rounded,
+    Color(0xFFD83E67),
+    Color(0xFFF8D0DC),
+  ),
+  heavy(
+    'Heavy',
+    Icons.opacity_rounded,
+    Color(0xFFC62828),
+    Color(0xFFFFE3E3),
+  );
 
-  const PeriodFlow(this.label, this.icon);
+  const PeriodFlow(this.label, this.icon, this.color, this.softBg);
   final String label;
   final IconData icon;
+  final Color color;
+  final Color softBg;
 }
 
 enum PeriodSymptom {
@@ -26,15 +43,46 @@ enum PeriodSymptom {
 }
 
 enum PeriodMood {
-  happy('Happy', Icons.sentiment_very_satisfied_rounded, Color(0xFFFFB74D)),
-  calm('Calm', Icons.sentiment_satisfied_rounded, Color(0xFF7BC29A)),
-  tired('Tired', Icons.sentiment_neutral_rounded, Color(0xFF8F86C9)),
-  irritable('Irritable', Icons.sentiment_dissatisfied_rounded, Color(0xFFE57373)),
-  sad('Sad', Icons.sentiment_very_dissatisfied_rounded, Color(0xFF64B5F6)),
-  anxious('Anxious', Icons.mood_bad_rounded, Color(0xFFBA68C8));
+  happy(
+    'Happy',
+    '😊',
+    Icons.sentiment_very_satisfied_rounded,
+    Color(0xFFFFB74D),
+  ),
+  calm(
+    'Calm',
+    '😌',
+    Icons.sentiment_satisfied_rounded,
+    Color(0xFF7BC29A),
+  ),
+  tired(
+    'Tired',
+    '😴',
+    Icons.sentiment_neutral_rounded,
+    Color(0xFF8F86C9),
+  ),
+  irritable(
+    'Irritable',
+    '😠',
+    Icons.sentiment_dissatisfied_rounded,
+    Color(0xFFE57373),
+  ),
+  sad(
+    'Sad',
+    '😢',
+    Icons.sentiment_very_dissatisfied_rounded,
+    Color(0xFF64B5F6),
+  ),
+  anxious(
+    'Anxious',
+    '😰',
+    Icons.mood_bad_rounded,
+    Color(0xFFBA68C8),
+  );
 
-  const PeriodMood(this.label, this.icon, this.color);
+  const PeriodMood(this.label, this.emoji, this.icon, this.color);
   final String label;
+  final String emoji;
   final IconData icon;
   final Color color;
 }
