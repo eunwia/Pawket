@@ -69,7 +69,13 @@ void main() {
     final store = PoppyStore();
     await store.load();
 
-    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpWidget(
+      PoppyApp(
+        store: store,
+        skipSplash: true,
+        initialApp: SuperAppChoice.pawket,
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Money left'), findsWidgets);
@@ -108,7 +114,13 @@ void main() {
       timing: BuyTiming.thisPayday,
     );
 
-    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpWidget(
+      PoppyApp(
+        store: store,
+        skipSplash: true,
+        initialApp: SuperAppChoice.pawket,
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Matcha whisk'), findsOneWidget);
@@ -162,7 +174,13 @@ void main() {
       timing: BuyTiming.thisPayday,
     );
 
-    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpWidget(
+      PoppyApp(
+        store: store,
+        skipSplash: true,
+        initialApp: SuperAppChoice.pawket,
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Desk lamp'));
@@ -200,7 +218,13 @@ void main() {
       note: 'Coffee',
     );
 
-    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpWidget(
+      PoppyApp(
+        store: store,
+        skipSplash: true,
+        initialApp: SuperAppChoice.pawket,
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('History'));
@@ -247,7 +271,13 @@ void main() {
     await store.archiveBoughtItems();
     await store.setDayMood(DateTime(2026, 12, 25), DayMood.workDay, note: 'Shift');
 
-    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpWidget(
+      PoppyApp(
+        store: store,
+        skipSplash: true,
+        initialApp: SuperAppChoice.pawket,
+      ),
+    );
     await tester.pumpAndSettle();
 
     // Item history delete button -> confirmation dialog.
@@ -325,11 +355,19 @@ void main() {
       timing: BuyTiming.later,
     );
 
-    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpWidget(
+      PoppyApp(
+        store: store,
+        skipSplash: true,
+        initialApp: SuperAppChoice.pawket,
+      ),
+    );
     await tester.pumpAndSettle();
 
+    expect(find.text('3 items left · ₱600'), findsOneWidget);
     expect(find.text('This payday (2)'), findsOneWidget);
     expect(find.text('Later (1)'), findsOneWidget);
+    expect(find.text('₱300'), findsNWidgets(4));
     expect(find.byIcon(Icons.drag_indicator_rounded), findsNWidgets(3));
 
     // Reorder the two This payday items in the store and verify order updates.
@@ -359,7 +397,13 @@ void main() {
     await store.load();
     await store.setAppLock(type: AppLockType.pin, secret: '1234');
 
-    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpWidget(
+      PoppyApp(
+        store: store,
+        skipSplash: true,
+        initialApp: SuperAppChoice.pawket,
+      ),
+    );
     await tester.pumpAndSettle();
 
     // AppLockScreen should be shown with PIN pad.
@@ -471,7 +515,13 @@ void main() {
       platform: OnlinePlatform.shopee,
     );
 
-    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpWidget(
+      PoppyApp(
+        store: store,
+        skipSplash: true,
+        initialApp: SuperAppChoice.pawket,
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Profile'));

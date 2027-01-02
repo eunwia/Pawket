@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'period_tracker/period_store.dart';
+import 'period_tracker/period_tracker_shell.dart';
 import 'screens/app_lock_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/history_screen.dart';
@@ -7,43 +9,65 @@ import 'screens/profile_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/to_buy_screen.dart';
 import 'state/poppy_store.dart';
+import 'super_app/super_app_hub_screen.dart';
 import 'theme/poppy_theme.dart';
 import 'widgets/poppy_widgets.dart';
 
+enum SuperAppChoice { hub, pawket, periodTracker }
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(PoppyApp(store: PoppyStore()));
+  runApp(
+    PoppyApp(
+      store: PoppyStore(),
+      periodStore: PeriodStore(),
+    ),
+  );
 }
 
 class PoppyApp extends StatefulWidget {
   const PoppyApp({
     super.key,
     required this.store,
+    this.periodStore,
     this.skipSplash = false,
+    this.initialApp = SuperAppChoice.hub,
   });
 
   final PoppyStore store;
+  final PeriodStore? periodStore;
   final bool skipSplash;
+  final SuperAppChoice initialApp;
 
   @override
   State<PoppyApp> createState() => _PoppyAppState();
 }
 
 class _PoppyAppState extends State<PoppyApp> with WidgetsBindingObserver {
+  late final PeriodStore _periodStore;
   late bool _showSplash;
   late bool _unlocked;
+  late SuperAppChoice _activeApp;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _periodStore = widget.periodStore ?? PeriodStore();
+    if (!_periodStore.isLoaded) {
+      _periodStore.load();
+    }
     _showSplash = !widget.skipSplash;
     _unlocked = false;
+    _activeApp = widget.initialApp;
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    if (widget.periodStore == null) {
+      _periodStore.dispose();
+    }
     super.dispose();
   }
 
@@ -54,18 +78,30 @@ class _PoppyAppState extends State<PoppyApp> with WidgetsBindingObserver {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Pawket',
-      debugShowCheckedModeBanner: false,
-      theme: PoppyTheme.themeData,
-      home: _showSplash
-          ? SplashScreen(
-              store: widget.store,
-              onReady: () => setState(() => _showSplash = false),
-            )
-          : (widget.store.isAppLockEnabled && !_unlocked)
+  Widget _buildActiveScreen() {
+    if (_showSplash) {
+      return SplashScreen(
+        store: widget.store,
+        onReady: () => setState(() => _showSplash = false),
+      );
+    }
+
+    switch (_activeApp) {
+      case SuperAppChoice.hub:
+        return SuperAppHubScreen(
+          onOpenPawket: () => setState(() => _activeApp = SuperAppChoice.pawket),
+          onOpenPeriodTracker: () =>
+              setState(() => _activeApp = SuperAppChoice.periodTracker),
+        );
+      case SuperAppChoice.pawket:
+        return PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) {
+              setState(() => _activeApp = SuperAppChoice.hub);
+            }
+          },
+          child: (widget.store.isAppLockEnabled && !_unlocked)
               ? AppLockScreen(
                   store: widget.store,
                   onUnlocked: () => setState(() => _unlocked = true),
@@ -74,6 +110,30 @@ class _PoppyAppState extends State<PoppyApp> with WidgetsBindingObserver {
                   store: widget.store,
                   onLockApp: () => setState(() => _unlocked = false),
                 ),
+        );
+      case SuperAppChoice.periodTracker:
+        return PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) {
+              setState(() => _activeApp = SuperAppChoice.hub);
+            }
+          },
+          child: PeriodTrackerShell(
+            store: _periodStore,
+            onBackToHub: () => setState(() => _activeApp = SuperAppChoice.hub),
+          ),
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Pawket',
+      debugShowCheckedModeBanner: false,
+      theme: PoppyTheme.themeData,
+      home: _buildActiveScreen(),
     );
   }
 }

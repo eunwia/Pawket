@@ -1,0 +1,112 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pawket/main.dart';
+import 'package:pawket/period_tracker/period_models.dart';
+import 'package:pawket/period_tracker/period_store.dart';
+import 'package:pawket/state/poppy_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  test('PeriodStore logs dates, calculates cycle day, and saves symptoms/moods',
+      () async {
+    final store = PeriodStore();
+    await store.load();
+
+    final start = DateTime(2027, 1, 1);
+    await store.startPeriodOn(start, days: 4);
+
+    expect(store.periodRanges.length, 1);
+    expect(store.periodRanges.first.lengthDays, 4);
+    expect(store.isPeriodDay(DateTime(2027, 1, 1)), isTrue);
+    expect(store.isPeriodDay(DateTime(2027, 1, 4)), isTrue);
+    expect(store.isPeriodDay(DateTime(2027, 1, 5)), isFalse);
+    expect(store.periodDayNumberFor(DateTime(2027, 1, 3)), 3);
+    expect(store.cycleDayFor(DateTime(2027, 1, 10)), 10);
+    expect(store.nextPredictedPeriodStart, DateTime(2027, 1, 29));
+    expect(store.isPredictedPeriodDay(DateTime(2027, 1, 29)), isTrue);
+
+    await store.saveDayLog(
+      DateTime(2027, 1, 2),
+      const PeriodDayLog(
+        flow: PeriodFlow.medium,
+        symptoms: [PeriodSymptom.cramps, PeriodSymptom.fatigue],
+        mood: PeriodMood.calm,
+        note: 'Rest day',
+      ),
+    );
+    final saved = store.logForDate(DateTime(2027, 1, 2));
+    expect(saved.flow, PeriodFlow.medium);
+    expect(saved.symptoms.length, 2);
+    expect(saved.mood, PeriodMood.calm);
+    expect(saved.note, 'Rest day');
+  });
+
+  testWidgets('Super App Hub opens Period Tracker and supports logging flow', (
+    tester,
+  ) async {
+    final poppyStore = PoppyStore();
+    final periodStore = PeriodStore();
+    await poppyStore.load();
+    await periodStore.load();
+
+    await tester.pumpWidget(
+      PoppyApp(
+        store: poppyStore,
+        periodStore: periodStore,
+        skipSplash: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Lands on Super App Hub with both app choices.
+    expect(find.text('Pawket Hub'), findsOneWidget);
+    expect(find.text('Pawket'), findsOneWidget);
+    expect(find.text('Period Tracker'), findsOneWidget);
+
+    // Open Period Tracker -> shows onboarding first.
+    await tester.tap(find.text('Period Tracker'));
+    await tester.pumpAndSettle();
+    expect(find.text("Let's Track Your\nCycle Together"), findsOneWidget);
+    expect(find.text('START'), findsOneWidget);
+
+    // Tap START -> enters Period Tracker Home screen.
+    await tester.tap(find.text('START'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hello, Friend!'), findsOneWidget);
+    expect(find.text('Edit Period Date'), findsOneWidget);
+    expect(find.text('Log your\nsymptoms'), findsOneWidget);
+    expect(find.text('Planning\na pregnancy'), findsOneWidget);
+    expect(find.text('How do you\nfeel?'), findsOneWidget);
+
+    // Tap Edit Period Date and log today as period.
+    await tester.tap(find.text('Edit Period Date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log this day as period'));
+    await tester.pumpAndSettle();
+    expect(find.text('Day 1'), findsOneWidget);
+
+    // Switch to Calendar tab.
+    await tester.tap(find.text('Calendar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Month'), findsOneWidget);
+    expect(find.text('Year'), findsOneWidget);
+    expect(find.text('Change Dates'), findsOneWidget);
+
+    // Toggle to Year view and back.
+    await tester.tap(find.text('Year'));
+    await tester.pumpAndSettle();
+    expect(find.text('Change Dates'), findsNothing);
+    await tester.tap(find.text('Month'));
+    await tester.pumpAndSettle();
+
+    // Switch to Profile and return to Super App Hub.
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Switch App (Super App Hub)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pawket Hub'), findsOneWidget);
+  });
+}

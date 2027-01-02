@@ -117,7 +117,14 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
     final laterItems =
         uncheckedItems.where((e) => e.timing == BuyTiming.later).toList();
     final boughtItems = sectionItems.where((e) => e.isChecked).toList();
-    final remainingCount = allItems.where((e) => !e.isChecked).length;
+    final remainingItems = allItems.where((e) => !e.isChecked).toList();
+    final remainingCount = remainingItems.length;
+    final remainingTotal =
+        remainingItems.fold<double>(0, (sum, e) => sum + e.price);
+    final thisPaydayTotal =
+        thisPaydayItems.fold<double>(0, (sum, e) => sum + e.price);
+    final laterTotal =
+        laterItems.fold<double>(0, (sum, e) => sum + e.price);
     final generalUncheckedCount = allItems
         .where(
           (e) => !e.isChecked && e.category != ItemCategory.onlineShopping,
@@ -267,11 +274,15 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    remainingCount == 1
-                        ? '1 item left'
-                        : '$remainingCount items left',
-                    style: Theme.of(context).textTheme.titleMedium,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      remainingCount == 1
+                          ? '1 item left · ${formatPeso(remainingTotal)}'
+                          : '$remainingCount items left · ${formatPeso(remainingTotal)}',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                   ),
                 ),
                 PoppyFrostPill(
@@ -389,6 +400,7 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
                         _TimingSectionHeader(
                           icon: Icons.bolt_rounded,
                           label: 'This payday (${thisPaydayItems.length})',
+                          totalText: formatPeso(thisPaydayTotal),
                         ),
                         const SizedBox(height: 8),
                         _buildReorderableTimingList(context, thisPaydayItems),
@@ -399,6 +411,7 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
                         _TimingSectionHeader(
                           icon: Icons.schedule_rounded,
                           label: 'Later (${laterItems.length})',
+                          totalText: formatPeso(laterTotal),
                         ),
                         const SizedBox(height: 8),
                         _buildReorderableTimingList(context, laterItems),
@@ -529,10 +542,12 @@ class _TimingSectionHeader extends StatelessWidget {
   const _TimingSectionHeader({
     required this.icon,
     required this.label,
+    required this.totalText,
   });
 
   final IconData icon;
   final String label;
+  final String totalText;
 
   @override
   Widget build(BuildContext context) {
@@ -542,12 +557,29 @@ class _TimingSectionHeader extends StatelessWidget {
         children: [
           Icon(icon, size: 17, color: PoppyColors.white),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: PoppyColors.white,
-                  fontWeight: FontWeight.w700,
-                ),
+          Expanded(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: PoppyColors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            decoration: BoxDecoration(
+              color: PoppyColors.frost,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              totalText,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: PoppyColors.ink,
+                  ),
+            ),
           ),
         ],
       ),
