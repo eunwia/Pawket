@@ -39,7 +39,7 @@ class SuperAppHubScreen extends StatelessWidget {
                   const SizedBox(width: 14),
                   const Expanded(
                     child: Text(
-                      'Pawket Hub',
+                      'Pawket',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -56,7 +56,7 @@ class SuperAppHubScreen extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.only(left: 58),
                 child: Text(
-                  'Choose an app to open',
+                  'Choose who to visit today',
                   style: TextStyle(
                     fontFamily: 'Fredoka',
                     fontSize: 14,
@@ -75,9 +75,9 @@ class SuperAppHubScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         _HubCategoryCard(
-                          badgeLabel: 'Pawket',
+                          badgeLabel: 'Luna',
                           description:
-                              'Budget, wishlist, payday & daily tracker',
+                              'Your cat for payday, budget & wishlist',
                           backgroundColor: const Color(0xFF1D6BD1),
                           pillColor: const Color(0xFF56A8FF),
                           height: 158,
@@ -95,9 +95,9 @@ class SuperAppHubScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         _HubCategoryCard(
-                          badgeLabel: 'Period Tracker',
+                          badgeLabel: 'Mochi',
                           description:
-                              'Log your period days, symptoms & moods',
+                              'Your bunny for period days, symptoms & moods',
                           backgroundColor: const Color(0xFFC2186A),
                           pillColor: const Color(0xFFFF5E9C),
                           height: 158,
@@ -106,8 +106,8 @@ class SuperAppHubScreen extends StatelessWidget {
                             right: 8,
                             bottom: -6,
                             child: CustomPaint(
-                              size: Size(124, 126),
-                              painter: _PeriodCharacterPainter(),
+                              size: Size(124, 134),
+                              painter: _MochiBunnyPainter(),
                             ),
                           ),
                         ),
@@ -115,7 +115,7 @@ class SuperAppHubScreen extends StatelessWidget {
                         _HubCategoryCard(
                           badgeLabel: 'Coming soon',
                           description:
-                              'More mini-apps will live here when you are ready',
+                              'More Pawket friends will join soon',
                           backgroundColor: const Color(0xFF8C7355),
                           pillColor: const Color(0xFFC0A784),
                           height: 132,
@@ -236,101 +236,116 @@ class _HubCategoryCard extends StatelessWidget {
   }
 }
 
-/// Cute playful drop/character peeking up inside the Period Tracker card.
-class _PeriodCharacterPainter extends CustomPainter {
-  const _PeriodCharacterPainter();
+/// Cute playful bunny character (Mochi) peeking up inside the period tracker card.
+class _MochiBunnyPainter extends CustomPainter {
+  const _MochiBunnyPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
-    final bodyPaint = Paint()..color = const Color(0xFFFF72A8);
-    final petalPaint = Paint()..color = const Color(0xFFFF4D91);
-    final hatPaint = Paint()..color = const Color(0xFFFF3682);
+    final furPaint = Paint()..color = const Color(0xFFFFEEF4);
+    final innerEarPaint = Paint()..color = const Color(0xFFFF7AA8);
+    final blushPaint = Paint()..color = const Color(0xFFFF98BA).withValues(alpha: 0.7);
     final linePaint = Paint()
-      ..color = const Color(0xFF1F1D24)
-      ..strokeWidth = 2.6
+      ..color = const Color(0xFF2B2229)
+      ..strokeWidth = 2.4
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
 
-    // Soft side hair / petal puffs.
-    canvas.drawCircle(
-      Offset(size.width * 0.25, size.height * 0.80),
-      26,
-      petalPaint,
-    );
-    canvas.drawCircle(
-      Offset(size.width * 0.78, size.height * 0.78),
-      24,
-      petalPaint,
-    );
-
-    // Main plump droplet body.
-    final drop = Path()
-      ..moveTo(size.width * 0.50, size.height * 0.16)
-      ..cubicTo(
-        size.width * 0.90,
-        size.height * 0.52,
-        size.width * 0.88,
-        size.height * 1.05,
-        size.width * 0.50,
-        size.height * 1.05,
-      )
-      ..cubicTo(
-        size.width * 0.12,
-        size.height * 1.05,
-        size.width * 0.10,
-        size.height * 0.52,
-        size.width * 0.50,
-        size.height * 0.16,
-      )
-      ..close();
-    canvas.drawPath(drop, bodyPaint);
-
-    // Little angled cap/hat accent like the peg's pink character.
+    // Left bunny ear.
     canvas.save();
-    canvas.translate(size.width * 0.34, size.height * 0.28);
-    canvas.rotate(-0.28);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(-28, -4, 56, 10),
-        const Radius.circular(6),
-      ),
-      hatPaint,
+    canvas.translate(size.width * 0.36, size.height * 0.36);
+    canvas.rotate(-0.18);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: 24, height: 56),
+      furPaint,
     );
-    canvas.drawArc(
-      const Rect.fromLTWH(-18, -18, 36, 26),
-      3.14,
-      3.14,
-      true,
-      hatPaint,
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(0, 2), width: 12, height: 38),
+      innerEarPaint,
     );
     canvas.restore();
 
-    // Cute expressive oval eyes.
-    final white = Paint()..color = Colors.white;
-    final pupil = Paint()..color = const Color(0xFF1F1D24);
-    final leftEye = Offset(size.width * 0.43, size.height * 0.62);
-    final rightEye = Offset(size.width * 0.57, size.height * 0.60);
+    // Right bunny ear.
+    canvas.save();
+    canvas.translate(size.width * 0.64, size.height * 0.34);
+    canvas.rotate(0.20);
     canvas.drawOval(
-      Rect.fromCenter(center: leftEye, width: 11, height: 15),
-      white,
+      Rect.fromCenter(center: Offset.zero, width: 24, height: 56),
+      furPaint,
     );
     canvas.drawOval(
-      Rect.fromCenter(center: rightEye, width: 11, height: 15),
-      white,
+      Rect.fromCenter(center: const Offset(0, 2), width: 12, height: 38),
+      innerEarPaint,
     );
-    canvas.drawCircle(leftEye.translate(1, 2), 3.4, pupil);
-    canvas.drawCircle(rightEye.translate(1, 2), 3.4, pupil);
+    canvas.restore();
 
-    // Little smile.
-    final smile = Path()
-      ..moveTo(size.width * 0.46, size.height * 0.74)
+    // Round bunny head & peeking shoulders.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(size.width * 0.50, size.height * 0.74),
+        width: 92,
+        height: 80,
+      ),
+      furPaint,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(size.width * 0.50, size.height * 1.04),
+        width: 82,
+        height: 44,
+      ),
+      furPaint,
+    );
+
+    // Rosy blush cheeks.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(size.width * 0.31, size.height * 0.78),
+        width: 16,
+        height: 10,
+      ),
+      blushPaint,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(size.width * 0.69, size.height * 0.78),
+        width: 16,
+        height: 10,
+      ),
+      blushPaint,
+    );
+
+    // Cute eyes.
+    final eyePaint = Paint()..color = const Color(0xFF2B2229);
+    final shinePaint = Paint()..color = Colors.white;
+    final leftEye = Offset(size.width * 0.39, size.height * 0.68);
+    final rightEye = Offset(size.width * 0.61, size.height * 0.68);
+    canvas.drawCircle(leftEye, 4.5, eyePaint);
+    canvas.drawCircle(rightEye, 4.5, eyePaint);
+    canvas.drawCircle(leftEye.translate(-1.3, -1.5), 1.5, shinePaint);
+    canvas.drawCircle(rightEye.translate(-1.3, -1.5), 1.5, shinePaint);
+
+    // Tiny pink nose + w smile.
+    final nose = Offset(size.width * 0.50, size.height * 0.74);
+    canvas.drawOval(
+      Rect.fromCenter(center: nose, width: 8, height: 5.5),
+      innerEarPaint,
+    );
+    final mouth = Path()
+      ..moveTo(size.width * 0.44, size.height * 0.80)
+      ..quadraticBezierTo(
+        size.width * 0.47,
+        size.height * 0.84,
+        size.width * 0.50,
+        size.height * 0.78,
+      )
       ..quadraticBezierTo(
         size.width * 0.53,
+        size.height * 0.84,
+        size.width * 0.56,
         size.height * 0.80,
-        size.width * 0.59,
-        size.height * 0.72,
       );
-    canvas.drawPath(smile, linePaint);
+    canvas.drawPath(mouth, linePaint);
   }
 
   @override

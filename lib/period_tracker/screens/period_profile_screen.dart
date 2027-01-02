@@ -73,7 +73,7 @@ class PeriodProfileScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           const Text(
-            'Profile & Cycle',
+            'Mochi · Profile',
             style: TextStyle(
               fontFamily: 'Fredoka',
               fontSize: 24,
@@ -249,7 +249,7 @@ class PeriodProfileScreen extends StatelessWidget {
                 color: PeriodColors.berryPink,
               ),
               label: const Text(
-                'Switch App (Super App Hub)',
+                'Back to Pawket',
                 style: TextStyle(
                   fontFamily: 'Fredoka',
                   fontSize: 15.5,

@@ -61,13 +61,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Lands on Super App Hub with both app choices.
-    expect(find.text('Pawket Hub'), findsOneWidget);
+    // Lands on Pawket selector with Luna (cat) and Mochi (bunny).
     expect(find.text('Pawket'), findsOneWidget);
-    expect(find.text('Period Tracker'), findsOneWidget);
+    expect(find.text('Luna'), findsOneWidget);
+    expect(find.text('Mochi'), findsOneWidget);
 
-    // Open Period Tracker -> shows onboarding first.
-    await tester.tap(find.text('Period Tracker'));
+    // Open Mochi -> shows onboarding first.
+    await tester.tap(find.text('Mochi'));
     await tester.pumpAndSettle();
     expect(find.text("Let's Track Your\nCycle Together"), findsOneWidget);
     expect(find.text('START'), findsOneWidget);
@@ -102,11 +102,13 @@ void main() {
     await tester.tap(find.text('Month'));
     await tester.pumpAndSettle();
 
-    // Switch to Profile and return to Super App Hub.
+    // Switch to Profile and return to Pawket.
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Switch App (Super App Hub)'));
+    await tester.tap(find.text('Back to Pawket'));
     await tester.pumpAndSettle();
-    expect(find.text('Pawket Hub'), findsOneWidget);
+    expect(find.text('Pawket'), findsOneWidget);
+    expect(find.text('Luna'), findsOneWidget);
+    expect(find.text('Mochi'), findsOneWidget);
   });
 }

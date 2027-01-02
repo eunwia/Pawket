@@ -131,7 +131,7 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                   ),
                   icon: const Icon(Icons.grid_view_rounded, size: 18),
                   label: const Text(
-                    'Switch app (Super App Hub)',
+                    'Back to Pawket',
                     style: TextStyle(
                       fontFamily: 'Fredoka',
                       fontWeight: FontWeight.w600,

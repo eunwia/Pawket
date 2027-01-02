@@ -157,7 +157,7 @@ class PeriodOnboardingScreen extends StatelessWidget {
                           ),
                           SizedBox(height: 6),
                           Text(
-                            'Cycle',
+                            'Mochi',
                             style: TextStyle(
                               fontFamily: 'Fredoka',
                               fontSize: 24,
@@ -188,7 +188,7 @@ class PeriodOnboardingScreen extends StatelessWidget {
                     ),
                     icon: const Icon(Icons.grid_view_rounded, size: 18),
                     label: const Text(
-                      'Back to Super App',
+                      'Back to Pawket',
                       style: TextStyle(
                         fontFamily: 'Fredoka',
                         fontWeight: FontWeight.w600,
