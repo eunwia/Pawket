@@ -149,41 +149,6 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
             padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
             child: Column(
               children: [
-                if (widget.onBackToHub != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: PoppyFrostPill(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 5,
-                        ),
-                        borderRadius: 14,
-                        onTap: widget.onBackToHub,
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              size: 13,
-                              color: PoppyColors.ink,
-                            ),
-                            SizedBox(width: 5),
-                            Text(
-                              'Pawket',
-                              style: TextStyle(
-                                fontFamily: 'Fredoka',
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: PoppyColors.ink,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
                 Row(
                   children: [
                     const PoppyMascotFrame(

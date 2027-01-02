@@ -61,33 +61,82 @@ class _PeriodTrackerShellState extends State<PeriodTrackerShell> {
                 ],
               ),
             ),
-            child: IndexedStack(
-              index: _tabIndex,
+            child: Column(
               children: [
-                PeriodCalendarScreen(
-                  store: widget.store,
-                  selectedDate: _selectedDate,
-                  initialEditMode: _calendarEditMode,
-                  onSelectDate: (d) => setState(() => _selectedDate = d),
-                  onClose: () => setState(() {
-                    _tabIndex = 1;
-                    _calendarEditMode = false;
-                  }),
+                SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Material(
+                        color: PeriodColors.white.withValues(alpha: 0.78),
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          onTap: widget.onBackToHub,
+                          borderRadius: BorderRadius.circular(14),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 5,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.arrow_back_ios_new_rounded,
+                                  size: 13,
+                                  color: PeriodColors.ink,
+                                ),
+                                SizedBox(width: 5),
+                                Text(
+                                  'Pawket',
+                                  style: TextStyle(
+                                    fontFamily: 'Fredoka',
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: PeriodColors.ink,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                PeriodHomeScreen(
-                  store: widget.store,
-                  selectedDate: _selectedDate,
-                  onSelectDate: (d) => setState(() => _selectedDate = d),
-                  onOpenCalendarEdit: () => setState(() {
-                    _calendarEditMode = true;
-                    _tabIndex = 0;
-                  }),
-                  onBackToHub: widget.onBackToHub,
-                ),
-                PeriodProfileScreen(
-                  store: widget.store,
-                  profileStore: widget.profileStore,
-                  onBackToHub: widget.onBackToHub,
+                Expanded(
+                  child: IndexedStack(
+                    index: _tabIndex,
+                    children: [
+                      PeriodCalendarScreen(
+                        store: widget.store,
+                        selectedDate: _selectedDate,
+                        initialEditMode: _calendarEditMode,
+                        onSelectDate: (d) => setState(() => _selectedDate = d),
+                        onClose: () => setState(() {
+                          _tabIndex = 1;
+                          _calendarEditMode = false;
+                        }),
+                      ),
+                      PeriodHomeScreen(
+                        store: widget.store,
+                        selectedDate: _selectedDate,
+                        onSelectDate: (d) => setState(() => _selectedDate = d),
+                        onOpenCalendarEdit: () => setState(() {
+                          _calendarEditMode = true;
+                          _tabIndex = 0;
+                        }),
+                        onBackToHub: widget.onBackToHub,
+                      ),
+                      PeriodProfileScreen(
+                        store: widget.store,
+                        profileStore: widget.profileStore,
+                        onBackToHub: widget.onBackToHub,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

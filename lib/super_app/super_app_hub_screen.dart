@@ -308,6 +308,20 @@ class _HubCategoryCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (onTap != null)
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.24),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 19,
+                          color: Colors.white,
+                        ),
+                      ),
                   ],
                 ),
               ),

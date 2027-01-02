@@ -181,10 +181,7 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
     Widget content;
     switch (index) {
       case 0:
-        content = ToBuyScreen(
-          store: widget.store,
-          onBackToHub: widget.onBackToHub,
-        );
+        content = ToBuyScreen(store: widget.store);
       case 1:
         content = MoneyScreen(store: widget.store);
       case 2:
@@ -206,14 +203,58 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: PoppySkyBackground(
-        child: AnimatedBuilder(
-          animation: widget.store,
-          builder: (context, _) {
-            return IndexedStack(
-              index: _tabIndex,
-              children: List.generate(5, _buildTab),
-            );
-          },
+        child: Column(
+          children: [
+            if (widget.onBackToHub != null)
+              SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: PoppyFrostPill(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 5,
+                      ),
+                      borderRadius: 14,
+                      onTap: widget.onBackToHub,
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 13,
+                            color: PoppyColors.ink,
+                          ),
+                          SizedBox(width: 5),
+                          Text(
+                            'Pawket',
+                            style: TextStyle(
+                              fontFamily: 'Fredoka',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: PoppyColors.ink,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            Expanded(
+              child: AnimatedBuilder(
+                animation: widget.store,
+                builder: (context, _) {
+                  return IndexedStack(
+                    index: _tabIndex,
+                    children: List.generate(5, _buildTab),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
       bottomNavigationBar: _FinchBottomBar(

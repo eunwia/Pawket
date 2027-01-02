@@ -637,43 +637,9 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
         child: Column(
           children: [
-            // Header: Back to Pawket button + notification bell.
+            // Header: notification bell.
             Row(
               children: [
-                Material(
-                  color: PeriodColors.white.withValues(alpha: 0.78),
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
-                    onTap: widget.onBackToHub,
-                    borderRadius: BorderRadius.circular(14),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            size: 16,
-                            color: PeriodColors.ink,
-                          ),
-                          SizedBox(width: 6),
-                          Text(
-                            'Pawket',
-                            style: TextStyle(
-                              fontFamily: 'Fredoka',
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: PeriodColors.ink,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
                 const Spacer(),
                 GestureDetector(
                   onTap: _showNotificationsSheet,
