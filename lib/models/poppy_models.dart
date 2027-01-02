@@ -255,6 +255,7 @@ class MoneyTransaction {
     required this.amount,
     required this.date,
     this.note = '',
+    this.group,
     this.linkedItemId,
   });
 
@@ -263,6 +264,7 @@ class MoneyTransaction {
   final double amount;
   final DateTime date;
   final String note;
+  final String? group;
   final String? linkedItemId;
 
   MoneyTransaction copyWith({
@@ -271,6 +273,8 @@ class MoneyTransaction {
     double? amount,
     DateTime? date,
     String? note,
+    String? group,
+    bool clearGroup = false,
     String? linkedItemId,
   }) {
     return MoneyTransaction(
@@ -279,6 +283,7 @@ class MoneyTransaction {
       amount: amount ?? this.amount,
       date: date ?? this.date,
       note: note ?? this.note,
+      group: clearGroup ? null : (group ?? this.group),
       linkedItemId: linkedItemId ?? this.linkedItemId,
     );
   }
@@ -289,6 +294,7 @@ class MoneyTransaction {
         'amount': amount,
         'date': date.toIso8601String(),
         'note': note,
+        'group': group,
         'linkedItemId': linkedItemId,
       };
 
@@ -299,6 +305,7 @@ class MoneyTransaction {
       amount: (json['amount'] as num).toDouble(),
       date: DateTime.parse(json['date'] as String),
       note: json['note'] as String? ?? '',
+      group: json['group'] as String?,
       linkedItemId: json['linkedItemId'] as String?,
     );
   }

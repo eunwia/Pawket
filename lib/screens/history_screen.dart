@@ -51,7 +51,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final result = await showDialog<String>(
       context: context,
       builder: (_) => _GroupNameDialog(
-        initialText: selectedTxs.first.note.trim(),
+        initialText: selectedTxs.first.group?.trim() ?? '',
       ),
     );
 
@@ -62,7 +62,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
         type: tx.type,
         amount: tx.amount,
         date: tx.date,
-        note: result,
+        note: tx.note,
+        group: result,
       );
     }
     if (!mounted) return;
@@ -86,6 +87,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   String _groupLabelFor(MoneyTransaction tx) {
+    final customGroup = tx.group?.trim() ?? '';
+    if (customGroup.isNotEmpty) return customGroup;
     final trimmed = tx.note.trim();
     if (trimmed.isNotEmpty) return trimmed;
     return tx.type == TransactionType.payday ? 'Payday' : 'Spent';
@@ -253,6 +256,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 child: Column(
                   children: group.items.map((tx) {
                     final isPayday = tx.type == TransactionType.payday;
+                    final itemTitle = tx.note.trim().isNotEmpty
+                        ? tx.note.trim()
+                        : (isPayday ? 'Payday' : 'Spent');
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 6),
                       child: PoppySwipeToDelete(
@@ -270,16 +276,34 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text(
-                                  formatDateTime(tx.date),
-                                  style: TextStyle(
-                                    fontFamily: 'Fredoka',
-                                    fontSize: 12.5,
-                                    color:
-                                        PoppyColors.ink.withValues(alpha: 0.72),
-                                  ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      itemTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontFamily: 'Fredoka',
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: PoppyColors.ink,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 1),
+                                    Text(
+                                      formatDateTime(tx.date),
+                                      style: TextStyle(
+                                        fontFamily: 'Fredoka',
+                                        fontSize: 12,
+                                        color: PoppyColors.ink
+                                            .withValues(alpha: 0.65),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
+                              const SizedBox(width: 8),
                               Text(
                                 '${isPayday ? '+' : '-'}${formatPeso(tx.amount)}',
                                 style: TextStyle(

@@ -450,6 +450,8 @@ class PoppyStore extends ChangeNotifier {
     required double amount,
     required DateTime date,
     String note = '',
+    String? group,
+    bool clearGroup = false,
   }) async {
     final index = _transactions.indexWhere((t) => t.id == id);
     if (index == -1) return;
@@ -459,6 +461,8 @@ class PoppyStore extends ChangeNotifier {
       amount: amount,
       date: date,
       note: note.trim(),
+      group: group?.trim(),
+      clearGroup: clearGroup,
     );
     _transactions.sort((a, b) => b.date.compareTo(a.date));
     notifyListeners();
