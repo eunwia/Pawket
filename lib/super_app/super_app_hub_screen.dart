@@ -1,70 +1,174 @@
 import 'package:material_ui/material_ui.dart';
+import '../state/pawket_profile_store.dart';
 
 class SuperAppHubScreen extends StatelessWidget {
   const SuperAppHubScreen({
     super.key,
+    required this.profileStore,
     required this.onOpenPawket,
     required this.onOpenPeriodTracker,
   });
 
+  final PawketProfileStore profileStore;
   final VoidCallback onOpenPawket;
   final VoidCallback onOpenPeriodTracker;
 
+  Future<void> _editName(BuildContext context) async {
+    final controller = TextEditingController(text: profileStore.userName);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFFFAF8F3),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text(
+          'Your Pawket name',
+          style: TextStyle(
+            fontFamily: 'Fredoka',
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF232325),
+          ),
+        ),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(
+            hintText: 'Enter your name',
+            hintStyle: const TextStyle(fontFamily: 'Fredoka'),
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1D6BD1),
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (result != null) {
+      await profileStore.setUserName(result);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFFAF8F3),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Clean header matching the peg.
-              Row(
+    return AnimatedBuilder(
+      animation: profileStore,
+      builder: (context, _) {
+        final name = profileStore.userName;
+        return Scaffold(
+          backgroundColor: const Color(0xFFFAF8F3),
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF0EDE5),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Icon(
-                      Icons.apps_rounded,
-                      color: Color(0xFF232325),
-                      size: 22,
-                    ),
+                  // Clean header with shared Pawket profile name editor.
+                  Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0EDE5),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(
+                          Icons.apps_rounded,
+                          color: Color(0xFF232325),
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      const Expanded(
+                        child: Text(
+                          'Pawket',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'Fredoka',
+                            fontSize: 25,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF232325),
+                          ),
+                        ),
+                      ),
+                      Material(
+                        color: const Color(0xFFF0EDE5),
+                        borderRadius: BorderRadius.circular(18),
+                        child: InkWell(
+                          onTap: () => _editName(context),
+                          borderRadius: BorderRadius.circular(18),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ConstrainedBox(
+                                  constraints:
+                                      const BoxConstraints(maxWidth: 110),
+                                  child: Text(
+                                    name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontFamily: 'Fredoka',
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF232325),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                                const Icon(
+                                  Icons.edit_rounded,
+                                  size: 14,
+                                  color: Color(0xFF6F6D66),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 14),
-                  const Expanded(
+                  const SizedBox(height: 6),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 58),
                     child: Text(
-                      'Pawket',
+                      'Hi, $name! Choose who to visit today',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontFamily: 'Fredoka',
-                        fontSize: 25,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF232325),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF6F6D66),
                       ),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              const Padding(
-                padding: EdgeInsets.only(left: 58),
-                child: Text(
-                  'Choose who to visit today',
-                  style: TextStyle(
-                    fontFamily: 'Fredoka',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF6F6D66),
-                  ),
-                ),
-              ),
               const SizedBox(height: 20),
 
               // Stacked colorful banner deck inspired by the attached peg.
@@ -140,6 +244,8 @@ class SuperAppHubScreen extends StatelessWidget {
           ),
         ),
       ),
+        );
+      },
     );
   }
 }

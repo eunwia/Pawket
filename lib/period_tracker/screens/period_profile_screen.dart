@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../state/pawket_profile_store.dart';
 import '../period_store.dart';
 import '../period_theme.dart';
 
@@ -6,10 +7,12 @@ class PeriodProfileScreen extends StatelessWidget {
   const PeriodProfileScreen({
     super.key,
     required this.store,
+    this.profileStore,
     required this.onBackToHub,
   });
 
   final PeriodStore store;
+  final PawketProfileStore? profileStore;
   final VoidCallback onBackToHub;
 
   Future<void> _editName(BuildContext context) async {
@@ -58,6 +61,9 @@ class PeriodProfileScreen extends StatelessWidget {
       ),
     );
     if (result != null) {
+      if (profileStore != null) {
+        await profileStore!.setUserName(result);
+      }
       await store.setUserName(result);
     }
   }
@@ -66,6 +72,7 @@ class PeriodProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ranges = store.periodRanges;
     final totalLoggedDays = store.periodDates.length;
+    final displayName = profileStore?.userName ?? store.userName;
 
     return SafeArea(
       bottom: false,
@@ -118,7 +125,7 @@ class PeriodProfileScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        store.userName,
+                        displayName,
                         style: const TextStyle(
                           fontFamily: 'Fredoka',
                           fontSize: 19,

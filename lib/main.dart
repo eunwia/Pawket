@@ -8,6 +8,7 @@ import 'screens/money_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/to_buy_screen.dart';
+import 'state/pawket_profile_store.dart';
 import 'state/poppy_store.dart';
 import 'super_app/super_app_hub_screen.dart';
 import 'theme/poppy_theme.dart';
@@ -21,6 +22,7 @@ void main() {
     PoppyApp(
       store: PoppyStore(),
       periodStore: PeriodStore(),
+      profileStore: PawketProfileStore(),
     ),
   );
 }
@@ -30,12 +32,14 @@ class PoppyApp extends StatefulWidget {
     super.key,
     required this.store,
     this.periodStore,
+    this.profileStore,
     this.skipSplash = false,
     this.initialApp = SuperAppChoice.hub,
   });
 
   final PoppyStore store;
   final PeriodStore? periodStore;
+  final PawketProfileStore? profileStore;
   final bool skipSplash;
   final SuperAppChoice initialApp;
 
@@ -45,6 +49,7 @@ class PoppyApp extends StatefulWidget {
 
 class _PoppyAppState extends State<PoppyApp> with WidgetsBindingObserver {
   late final PeriodStore _periodStore;
+  late final PawketProfileStore _profileStore;
   late bool _showSplash;
   late bool _unlocked;
   late SuperAppChoice _activeApp;
@@ -54,8 +59,12 @@ class _PoppyAppState extends State<PoppyApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _periodStore = widget.periodStore ?? PeriodStore();
+    _profileStore = widget.profileStore ?? PawketProfileStore();
     if (!_periodStore.isLoaded) {
       _periodStore.load();
+    }
+    if (!_profileStore.isLoaded) {
+      _profileStore.load(fallbackName: _periodStore.userName);
     }
     _showSplash = !widget.skipSplash;
     _unlocked = false;
@@ -67,6 +76,9 @@ class _PoppyAppState extends State<PoppyApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     if (widget.periodStore == null) {
       _periodStore.dispose();
+    }
+    if (widget.profileStore == null) {
+      _profileStore.dispose();
     }
     super.dispose();
   }
@@ -89,6 +101,7 @@ class _PoppyAppState extends State<PoppyApp> with WidgetsBindingObserver {
     switch (_activeApp) {
       case SuperAppChoice.hub:
         return SuperAppHubScreen(
+          profileStore: _profileStore,
           onOpenPawket: () => setState(() => _activeApp = SuperAppChoice.pawket),
           onOpenPeriodTracker: () =>
               setState(() => _activeApp = SuperAppChoice.periodTracker),
@@ -123,6 +136,7 @@ class _PoppyAppState extends State<PoppyApp> with WidgetsBindingObserver {
           },
           child: PeriodTrackerShell(
             store: _periodStore,
+            profileStore: _profileStore,
             onBackToHub: () => setState(() => _activeApp = SuperAppChoice.hub),
           ),
         );

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../state/pawket_profile_store.dart';
 import 'period_store.dart';
 import 'period_theme.dart';
 import 'screens/period_calendar_screen.dart';
@@ -10,10 +11,12 @@ class PeriodTrackerShell extends StatefulWidget {
   const PeriodTrackerShell({
     super.key,
     required this.store,
+    this.profileStore,
     required this.onBackToHub,
   });
 
   final PeriodStore store;
+  final PawketProfileStore? profileStore;
   final VoidCallback onBackToHub;
 
   @override
@@ -83,6 +86,7 @@ class _PeriodTrackerShellState extends State<PeriodTrackerShell> {
                 ),
                 PeriodProfileScreen(
                   store: widget.store,
+                  profileStore: widget.profileStore,
                   onBackToHub: widget.onBackToHub,
                 ),
               ],

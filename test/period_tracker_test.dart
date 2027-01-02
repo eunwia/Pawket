@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pawket/main.dart';
 import 'package:pawket/period_tracker/period_models.dart';
 import 'package:pawket/period_tracker/period_store.dart';
@@ -66,6 +67,15 @@ void main() {
     expect(find.text('Luna'), findsOneWidget);
     expect(find.text('Mochi'), findsOneWidget);
 
+    // Edit shared Pawket name from the Pawket page.
+    await tester.tap(find.text('Friend'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Aria');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aria'), findsOneWidget);
+    expect(find.text('Hi, Aria! Choose who to visit today'), findsOneWidget);
+
     // Open Mochi -> shows onboarding first.
     await tester.tap(find.text('Mochi'));
     await tester.pumpAndSettle();
@@ -112,9 +122,10 @@ void main() {
     await tester.tap(find.text('Month'));
     await tester.pumpAndSettle();
 
-    // Switch to Profile and return to Pawket.
+    // Switch to Profile: shared name "Aria" appears inside Mochi!
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
+    expect(find.text('Aria'), findsOneWidget);
     await tester.tap(find.text('Back to Pawket'));
     await tester.pumpAndSettle();
     expect(find.text('Pawket'), findsOneWidget);
