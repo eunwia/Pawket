@@ -639,9 +639,18 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         child: Column(
           children: [
-            // Header: notification bell.
+            // Header: Mochi title + notification bell.
             Row(
               children: [
+                const Text(
+                  'Mochi',
+                  style: TextStyle(
+                    fontFamily: 'Fredoka',
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: PeriodColors.ink,
+                  ),
+                ),
                 const Spacer(),
                 GestureDetector(
                   onTap: _showNotificationsSheet,
