@@ -965,9 +965,70 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 16),
 
-            // 3 Quick-action white cards side by side matching the peg.
+            // One-tap "Log Today" button that logs period day & opens "How do you feel?".
+            Builder(
+              builder: (context) {
+                final today = PeriodStore.dateOnly(DateTime.now());
+                final isTodaySelected =
+                    PeriodStore.dateKey(selected) == PeriodStore.dateKey(today);
+                final isLogged = store.isPeriodDay(selected);
+                final label = isLogged
+                    ? 'Logged ✓ · How do you feel?'
+                    : isTodaySelected
+                        ? 'Log Today as Period'
+                        : 'Log ${PeriodStore.monthName(selected.month).substring(0, 3)} ${selected.day} as Period';
+
+                return SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      if (!isLogged) {
+                        await store.togglePeriodDate(selected);
+                      }
+                      if (!context.mounted) return;
+                      _showMoodSheet();
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isLogged
+                          ? PeriodColors.white
+                          : PeriodColors.berryPink,
+                      foregroundColor: isLogged
+                          ? PeriodColors.berryPink
+                          : PeriodColors.white,
+                      elevation: isLogged ? 1 : 4,
+                      shadowColor:
+                          PeriodColors.berryPink.withValues(alpha: 0.32),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 14,
+                        horizontal: 20,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                    ),
+                    icon: Icon(
+                      isLogged
+                          ? Icons.sentiment_satisfied_rounded
+                          : Icons.water_drop_rounded,
+                      size: 20,
+                    ),
+                    label: Text(
+                      label,
+                      style: const TextStyle(
+                        fontFamily: 'Fredoka',
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 18),
+
+            // 3 Quick-action white cards with Mochi mascots side by side.
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -975,19 +1036,12 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                   child: _QuickCard(
                     title: 'Log your\nsymptoms',
                     onTap: _showSymptomSheet,
-                    badge: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: const BoxDecoration(
-                        color: PeriodColors.lavender,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        dayLog.symptoms.isNotEmpty
-                            ? Icons.check_rounded
-                            : Icons.add_rounded,
-                        color: PeriodColors.white,
-                        size: 26,
+                    badge: SizedBox(
+                      width: 54,
+                      height: 54,
+                      child: Image.asset(
+                        'assets/mochi/mochi-heating-pad.png',
+                        fit: BoxFit.contain,
                       ),
                     ),
                     subtitle: dayLog.symptoms.isNotEmpty
@@ -1000,21 +1054,12 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                   child: _QuickCard(
                     title: 'Planning\na pregnancy',
                     onTap: _showPregnancySheet,
-                    badge: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: store.planningPregnancy
-                            ? PeriodColors.mintSoft
-                            : PeriodColors.berryPinkTint,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.favorite_rounded,
-                        color: store.planningPregnancy
-                            ? PeriodColors.mint
-                            : PeriodColors.berryPink,
-                        size: 24,
+                    badge: SizedBox(
+                      width: 54,
+                      height: 54,
+                      child: Image.asset(
+                        'assets/mochi/mochi-warm-heater.png',
+                        fit: BoxFit.contain,
                       ),
                     ),
                     subtitle: store.planningPregnancy ? 'Active' : null,
@@ -1025,19 +1070,14 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                   child: _QuickCard(
                     title: 'How do you\nfeel?',
                     onTap: _showMoodSheet,
-                    badge: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: dayLog.mood != null
-                            ? dayLog.mood!.color.withValues(alpha: 0.2)
-                            : PeriodColors.lavenderSoft,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        dayLog.mood?.icon ?? Icons.sentiment_satisfied_rounded,
-                        color: dayLog.mood?.color ?? PeriodColors.lavender,
-                        size: 28,
+                    badge: SizedBox(
+                      width: 54,
+                      height: 54,
+                      child: Image.asset(
+                        dayLog.mood != null
+                            ? 'assets/mochi/mochi-happy.png'
+                            : 'assets/mochi/mochi-write.png',
+                        fit: BoxFit.contain,
                       ),
                     ),
                     subtitle: dayLog.mood?.label,

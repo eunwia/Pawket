@@ -87,6 +87,11 @@ flutter:
     - assets/platform-icons/shopee.png
     - assets/platform-icons/tiktok.png
     - assets/pawket-logo.png
+    - assets/mochi/mochi-calendar.png
+    - assets/mochi/mochi-happy.png
+    - assets/mochi/mochi-heating-pad.png
+    - assets/mochi/mochi-warm-heater.png
+    - assets/mochi/mochi-write.png
 
   fonts:
     - family: Fredoka

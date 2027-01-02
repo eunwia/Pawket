@@ -15,8 +15,19 @@ class PeriodOnboardingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PeriodColors.skyBg,
-      body: Stack(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              PeriodColors.skyBgTop,
+              PeriodColors.skyBg,
+              PeriodColors.skyBgBottom,
+            ],
+          ),
+        ),
+        child: Stack(
         children: [
           // Soft bottom hill & botanical daisies painted like the peg.
           Positioned.fill(
@@ -107,7 +118,7 @@ class PeriodOnboardingScreen extends StatelessWidget {
                       fontSize: 32,
                       height: 1.15,
                       fontWeight: FontWeight.w700,
-                      color: PeriodColors.white,
+                      color: PeriodColors.berryPinkDark,
                     ),
                   ),
                 ),
@@ -124,50 +135,42 @@ class PeriodOnboardingScreen extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                // Center circular floral-drop emblem.
+                // Center Mochi bunny mascot emblem.
                 Container(
-                  width: 196,
-                  height: 196,
+                  width: 210,
+                  height: 210,
                   decoration: BoxDecoration(
-                    color: PeriodColors.white.withValues(alpha: 0.45),
+                    color: PeriodColors.white.withValues(alpha: 0.65),
                     shape: BoxShape.circle,
-                  ),
-                  padding: const EdgeInsets.all(16),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: PeriodColors.berryPink,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color:
-                              PeriodColors.berryPink.withValues(alpha: 0.30),
-                          blurRadius: 22,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.water_drop_rounded,
-                            size: 64,
-                            color: PeriodColors.white,
-                          ),
-                          SizedBox(height: 6),
-                          Text(
-                            'Mochi',
-                            style: TextStyle(
-                              fontFamily: 'Fredoka',
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: PeriodColors.white,
-                            ),
-                          ),
-                        ],
+                    boxShadow: [
+                      BoxShadow(
+                        color: PeriodColors.berryPink.withValues(alpha: 0.20),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
                       ),
-                    ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Image.asset(
+                          'assets/mochi/mochi-happy.png',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      const Text(
+                        'Mochi',
+                        style: TextStyle(
+                          fontFamily: 'Fredoka',
+                          fontSize: 21,
+                          fontWeight: FontWeight.w700,
+                          color: PeriodColors.berryPink,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const Spacer(),
@@ -200,6 +203,7 @@ class PeriodOnboardingScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

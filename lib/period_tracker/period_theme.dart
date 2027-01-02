@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 class PeriodColors {
   PeriodColors._();
 
-  // Palette inspired by the attached pastel-blue & berry-pink period tracker peg.
-  static const Color skyBg = Color(0xFFB8D6EE);
-  static const Color skyBgTop = Color(0xFFC5DFF3);
-  static const Color skyBgBottom = Color(0xFFAECFE9);
+  // Soft pastel pink gradient palette for Mochi.
+  static const Color skyBg = Color(0xFFFCD2E2);
+  static const Color skyBgTop = Color(0xFFFFE6F0);
+  static const Color skyBgBottom = Color(0xFFF7B9D1);
 
   static const Color berryPink = Color(0xFFD83E67);
   static const Color berryPinkDark = Color(0xFFB92E54);

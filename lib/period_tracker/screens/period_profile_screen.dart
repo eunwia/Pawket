@@ -100,16 +100,16 @@ class PeriodProfileScreen extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  width: 54,
-                  height: 54,
+                  width: 58,
+                  height: 58,
                   decoration: const BoxDecoration(
                     color: PeriodColors.berryPinkTint,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.person_rounded,
-                    size: 30,
-                    color: PeriodColors.berryPink,
+                  padding: const EdgeInsets.all(6),
+                  child: Image.asset(
+                    'assets/mochi/mochi-calendar.png',
+                    fit: BoxFit.contain,
                   ),
                 ),
                 const SizedBox(width: 14),

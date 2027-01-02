@@ -81,12 +81,13 @@ void main() {
     expect(find.text('Planning\na pregnancy'), findsOneWidget);
     expect(find.text('How do you\nfeel?'), findsOneWidget);
 
-    // Tap Edit Period Date and log today as period.
-    await tester.tap(find.text('Edit Period Date'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Log this day as period'));
+    // Tap one-tap Log Today as Period -> logs Day 1 AND opens How do you feel? prompt.
+    await tester.tap(find.text('Log Today as Period'));
     await tester.pumpAndSettle();
     expect(find.text('Day 1'), findsOneWidget);
+    expect(find.text('Save mood'), findsOneWidget);
+    await tester.tap(find.text('Save mood'));
+    await tester.pumpAndSettle();
 
     // Switch to Calendar tab.
     await tester.tap(find.text('Calendar'));

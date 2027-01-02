@@ -102,12 +102,14 @@ class SuperAppHubScreen extends StatelessWidget {
                           pillColor: const Color(0xFFFF5E9C),
                           height: 158,
                           onTap: onOpenPeriodTracker,
-                          illustration: const Positioned(
-                            right: 8,
-                            bottom: -6,
-                            child: CustomPaint(
-                              size: Size(124, 134),
-                              painter: _MochiBunnyPainter(),
+                          illustration: Positioned(
+                            right: 10,
+                            bottom: -8,
+                            child: Image.asset(
+                              'assets/mochi/mochi-happy.png',
+                              width: 122,
+                              height: 122,
+                              fit: BoxFit.contain,
                             ),
                           ),
                         ),
@@ -234,122 +236,6 @@ class _HubCategoryCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Cute playful bunny character (Mochi) peeking up inside the period tracker card.
-class _MochiBunnyPainter extends CustomPainter {
-  const _MochiBunnyPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final furPaint = Paint()..color = const Color(0xFFFFEEF4);
-    final innerEarPaint = Paint()..color = const Color(0xFFFF7AA8);
-    final blushPaint = Paint()..color = const Color(0xFFFF98BA).withValues(alpha: 0.7);
-    final linePaint = Paint()
-      ..color = const Color(0xFF2B2229)
-      ..strokeWidth = 2.4
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-
-    // Left bunny ear.
-    canvas.save();
-    canvas.translate(size.width * 0.36, size.height * 0.36);
-    canvas.rotate(-0.18);
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset.zero, width: 24, height: 56),
-      furPaint,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(0, 2), width: 12, height: 38),
-      innerEarPaint,
-    );
-    canvas.restore();
-
-    // Right bunny ear.
-    canvas.save();
-    canvas.translate(size.width * 0.64, size.height * 0.34);
-    canvas.rotate(0.20);
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset.zero, width: 24, height: 56),
-      furPaint,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(0, 2), width: 12, height: 38),
-      innerEarPaint,
-    );
-    canvas.restore();
-
-    // Round bunny head & peeking shoulders.
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(size.width * 0.50, size.height * 0.74),
-        width: 92,
-        height: 80,
-      ),
-      furPaint,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(size.width * 0.50, size.height * 1.04),
-        width: 82,
-        height: 44,
-      ),
-      furPaint,
-    );
-
-    // Rosy blush cheeks.
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(size.width * 0.31, size.height * 0.78),
-        width: 16,
-        height: 10,
-      ),
-      blushPaint,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(size.width * 0.69, size.height * 0.78),
-        width: 16,
-        height: 10,
-      ),
-      blushPaint,
-    );
-
-    // Cute eyes.
-    final eyePaint = Paint()..color = const Color(0xFF2B2229);
-    final shinePaint = Paint()..color = Colors.white;
-    final leftEye = Offset(size.width * 0.39, size.height * 0.68);
-    final rightEye = Offset(size.width * 0.61, size.height * 0.68);
-    canvas.drawCircle(leftEye, 4.5, eyePaint);
-    canvas.drawCircle(rightEye, 4.5, eyePaint);
-    canvas.drawCircle(leftEye.translate(-1.3, -1.5), 1.5, shinePaint);
-    canvas.drawCircle(rightEye.translate(-1.3, -1.5), 1.5, shinePaint);
-
-    // Tiny pink nose + w smile.
-    final nose = Offset(size.width * 0.50, size.height * 0.74);
-    canvas.drawOval(
-      Rect.fromCenter(center: nose, width: 8, height: 5.5),
-      innerEarPaint,
-    );
-    final mouth = Path()
-      ..moveTo(size.width * 0.44, size.height * 0.80)
-      ..quadraticBezierTo(
-        size.width * 0.47,
-        size.height * 0.84,
-        size.width * 0.50,
-        size.height * 0.78,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.53,
-        size.height * 0.84,
-        size.width * 0.56,
-        size.height * 0.80,
-      );
-    canvas.drawPath(mouth, linePaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Playful round peeking character for the Coming Soon card.
