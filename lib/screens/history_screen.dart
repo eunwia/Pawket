@@ -27,6 +27,101 @@ class _HistoryScreenState extends State<HistoryScreen> {
   HistoryFilter _filter = HistoryFilter.all;
   bool _groupByItem = false;
   final Set<String> _expandedGroups = {};
+  final Set<String> _selectedIds = {};
+
+  bool get _isSelecting => _selectedIds.isNotEmpty;
+
+  void _toggleSelect(String id) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (_selectedIds.contains(id)) {
+        _selectedIds.remove(id);
+      } else {
+        _selectedIds.add(id);
+      }
+    });
+  }
+
+  Future<void> _groupSelected(BuildContext context) async {
+    final selectedTxs = widget.store.transactions
+        .where((t) => _selectedIds.contains(t.id))
+        .toList();
+    if (selectedTxs.isEmpty) return;
+
+    final controller = TextEditingController(
+      text: selectedTxs.first.note.trim(),
+    );
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: PoppyColors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text(
+          'Group selected items',
+          style: TextStyle(
+            fontFamily: 'Fredoka',
+            fontWeight: FontWeight.w700,
+            color: PoppyColors.ink,
+          ),
+        ),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            hintText: 'e.g. Groceries, Coffee, Bills',
+            filled: true,
+            fillColor: PoppyColors.frost,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final text = controller.text.trim();
+              if (text.isNotEmpty) {
+                Navigator.pop(context, text);
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: PoppyColors.yellow,
+              foregroundColor: PoppyColors.ink,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: const Text('Group'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+
+    if (result == null || result.isEmpty || !mounted) return;
+    for (final tx in selectedTxs) {
+      await widget.store.updateTransaction(
+        id: tx.id,
+        type: tx.type,
+        amount: tx.amount,
+        date: tx.date,
+        note: result,
+      );
+    }
+    if (!mounted) return;
+    setState(() {
+      _selectedIds.clear();
+      _groupByItem = true;
+      _expandedGroups.add(result.toLowerCase());
+    });
+  }
 
   List<MoneyTransaction> get _filteredTransactions {
     final all = widget.store.transactions;
@@ -348,68 +443,133 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Row(
-              children: [
-                GestureDetector(
-                  onTap: () => setState(() => _groupByItem = !_groupByItem),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 140),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _groupByItem
-                          ? PoppyColors.softYellow
-                          : PoppyColors.frost,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: _groupByItem
-                            ? PoppyColors.yellow
-                            : Colors.transparent,
-                        width: 1.2,
+          if (_isSelecting)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: PoppyColors.softYellow,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: PoppyColors.yellow, width: 1.2),
+                ),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => setState(() => _selectedIds.clear()),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        size: 20,
+                        color: PoppyColors.ink,
                       ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.folder_copy_rounded,
-                          size: 15,
-                          color: PoppyColors.ink.withValues(alpha: 0.85),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${_selectedIds.length} selected · ${formatPeso(widget.store.transactions.where((t) => _selectedIds.contains(t.id)).fold<double>(0, (s, t) => s + t.amount))}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Fredoka',
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: PoppyColors.ink,
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          _groupByItem ? 'Grouped by item' : 'Group by item',
-                          style: TextStyle(
-                            fontFamily: 'Fredoka',
-                            fontSize: 13,
-                            fontWeight: _groupByItem
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: PoppyColors.ink,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    ElevatedButton.icon(
+                      onPressed: () => _groupSelected(context),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: PoppyColors.yellow,
+                        foregroundColor: PoppyColors.ink,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: const Icon(Icons.folder_copy_rounded, size: 15),
+                      label: const Text(
+                        'Group',
+                        style: TextStyle(
+                          fontFamily: 'Fredoka',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const Spacer(),
-                if (filtered.isNotEmpty)
-                  Text(
-                    'Total: ${formatPeso(filtered.fold<double>(0, (sum, t) => sum + t.amount))}',
-                    style: const TextStyle(
-                      fontFamily: 'Fredoka',
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: PoppyColors.ink,
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => setState(() => _groupByItem = !_groupByItem),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 140),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _groupByItem
+                            ? PoppyColors.softYellow
+                            : PoppyColors.frost,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: _groupByItem
+                              ? PoppyColors.yellow
+                              : Colors.transparent,
+                          width: 1.2,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.folder_copy_rounded,
+                            size: 15,
+                            color: PoppyColors.ink.withValues(alpha: 0.85),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            _groupByItem ? 'Grouped by item' : 'Group by item',
+                            style: TextStyle(
+                              fontFamily: 'Fredoka',
+                              fontSize: 13,
+                              fontWeight: _groupByItem
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: PoppyColors.ink,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-              ],
+                  const Spacer(),
+                  if (filtered.isNotEmpty)
+                    Text(
+                      'Total: ${formatPeso(filtered.fold<double>(0, (sum, t) => sum + t.amount))}',
+                      style: const TextStyle(
+                        fontFamily: 'Fredoka',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: PoppyColors.ink,
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
           const SizedBox(height: 12),
           Expanded(
             child: filtered.isEmpty
@@ -459,54 +619,74 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       final title = tx.note.isNotEmpty
                           ? tx.note
                           : (isPayday ? 'Payday' : 'Spent');
+                      final isSelected = _selectedIds.contains(tx.id);
 
                       return PoppySwipeToDelete(
                         itemKey: ValueKey('tx_${tx.id}'),
                         onConfirmDelete: () =>
                             _confirmDeleteTransaction(context, tx),
                         onDelete: () => widget.store.deleteTransaction(tx.id),
-                        child: Row(
-                          children: [
-                            PoppyCard(
-                              padding: EdgeInsets.zero,
-                              borderRadius: 16,
-                              onTap: () => _openEditTransaction(tx),
-                              child: SizedBox(
-                                width: 52,
-                                height: 52,
-                                child: Center(
-                                  child: Container(
-                                    width: 36,
-                                    height: 36,
-                                    decoration: BoxDecoration(
-                                      color: isPayday
-                                          ? PoppyColors.softYellow
-                                          : PoppyColors.softPink,
-                                      borderRadius: BorderRadius.circular(11),
-                                    ),
-                                    child: Icon(
-                                      isPayday
-                                          ? Icons.south_west_rounded
-                                          : Icons.north_east_rounded,
-                                      color: isPayday
-                                          ? PoppyColors.ink
-                                          : PoppyColors.red,
-                                      size: 19,
-                                    ),
+                        child: GestureDetector(
+                          onLongPress: () => _toggleSelect(tx.id),
+                          child: Row(
+                            children: [
+                              PoppyCard(
+                                padding: EdgeInsets.zero,
+                                borderRadius: 16,
+                                color: isSelected
+                                    ? PoppyColors.yellow
+                                    : PoppyColors.white,
+                                onTap: () => _isSelecting
+                                    ? _toggleSelect(tx.id)
+                                    : _openEditTransaction(tx),
+                                child: SizedBox(
+                                  width: 52,
+                                  height: 52,
+                                  child: Center(
+                                    child: isSelected
+                                        ? const Icon(
+                                            Icons.check_rounded,
+                                            color: PoppyColors.ink,
+                                            size: 24,
+                                          )
+                                        : Container(
+                                            width: 36,
+                                            height: 36,
+                                            decoration: BoxDecoration(
+                                              color: isPayday
+                                                  ? PoppyColors.softYellow
+                                                  : PoppyColors.softPink,
+                                              borderRadius:
+                                                  BorderRadius.circular(11),
+                                            ),
+                                            child: Icon(
+                                              isPayday
+                                                  ? Icons.south_west_rounded
+                                                  : Icons.north_east_rounded,
+                                              color: isPayday
+                                                  ? PoppyColors.ink
+                                                  : PoppyColors.red,
+                                              size: 19,
+                                            ),
+                                          ),
                                   ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: PoppyCard(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 11,
-                                ),
-                                borderRadius: 18,
-                                onTap: () => _openEditTransaction(tx),
-                                child: Row(
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: PoppyCard(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 11,
+                                  ),
+                                  borderRadius: 18,
+                                  color: isSelected
+                                      ? PoppyColors.softYellow
+                                      : PoppyColors.white,
+                                  onTap: () => _isSelecting
+                                      ? _toggleSelect(tx.id)
+                                      : _openEditTransaction(tx),
+                                  child: Row(
                                   children: [
                                     Expanded(
                                       child: Column(
@@ -549,6 +729,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               ),
                             ),
                           ],
+                        ),
                         ),
                       );
                     },

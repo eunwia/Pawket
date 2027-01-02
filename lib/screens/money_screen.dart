@@ -18,7 +18,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
 
-  TransactionType _type = TransactionType.payday;
+  TransactionType _type = TransactionType.spent;
   DateTime _selectedDate = DateTime.now();
   String? _errorText;
 
