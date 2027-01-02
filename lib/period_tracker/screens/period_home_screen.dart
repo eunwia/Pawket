@@ -772,18 +772,18 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
                                   : PeriodColors.mutedInk,
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          const SizedBox(height: 4),
                           SizedBox(
-                            height: 15,
+                            height: 24,
                             child: Center(
                               child: log.mood != null
                                   ? Text(
                                       log.mood!.emoji,
-                                      style: const TextStyle(fontSize: 11.5),
+                                      style: const TextStyle(fontSize: 18),
                                     )
                                   : Container(
-                                      width: 5.5,
-                                      height: 5.5,
+                                      width: 6,
+                                      height: 6,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: isPeriod
@@ -806,85 +806,108 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
             ),
             const SizedBox(height: 18),
 
-            // Big circular cycle badge colored by selected day's flow.
-            SizedBox(
-              width: 256,
-              height: 256,
-              child: CustomPaint(
-                painter: _CycleRingPainter(
-                  progress: progress,
-                  color: activeColor,
+            // Big circular cycle badge flanked by previous/next day arrows.
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _DayArrowButton(
+                  icon: Icons.chevron_left_rounded,
+                  tooltip: 'Previous day',
+                  onTap: () => widget.onSelectDate(
+                    selected.subtract(const Duration(days: 1)),
+                  ),
                 ),
-                child: Center(
-                  child: Container(
-                    width: 206,
-                    height: 206,
-                    decoration: BoxDecoration(
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 224,
+                  height: 224,
+                  child: CustomPaint(
+                    painter: _CycleRingPainter(
+                      progress: progress,
                       color: activeColor,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: activeColor.withValues(alpha: 0.34),
-                          blurRadius: 24,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          circleTitle,
-                          style: const TextStyle(
-                            fontFamily: 'Fredoka',
-                            fontSize: 32,
-                            fontWeight: FontWeight.w700,
-                            color: PeriodColors.white,
-                          ),
+                    child: Center(
+                      child: Container(
+                        width: 182,
+                        height: 182,
+                        decoration: BoxDecoration(
+                          color: activeColor,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: activeColor.withValues(alpha: 0.34),
+                              blurRadius: 24,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 3),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          child: Text(
-                            circleSubtitle,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            style: TextStyle(
-                              fontFamily: 'Fredoka',
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: PeriodColors.white.withValues(alpha: 0.9),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        GestureDetector(
-                          onTap: _showEditPeriodSheet,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: PeriodColors.white,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              'Edit Period Date',
-                              style: TextStyle(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              circleTitle,
+                              style: const TextStyle(
                                 fontFamily: 'Fredoka',
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
-                                color: activeColor,
+                                fontSize: 30,
+                                fontWeight: FontWeight.w700,
+                                color: PeriodColors.white,
                               ),
                             ),
-                          ),
+                            const SizedBox(height: 2),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              child: Text(
+                                circleSubtitle,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                style: TextStyle(
+                                  fontFamily: 'Fredoka',
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w500,
+                                  color:
+                                      PeriodColors.white.withValues(alpha: 0.9),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            GestureDetector(
+                              onTap: _showEditPeriodSheet,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: PeriodColors.white,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  'Edit Period Date',
+                                  style: TextStyle(
+                                    fontFamily: 'Fredoka',
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: activeColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
+                const SizedBox(width: 8),
+                _DayArrowButton(
+                  icon: Icons.chevron_right_rounded,
+                  tooltip: 'Next day',
+                  onTap: () => widget.onSelectDate(
+                    selected.add(const Duration(days: 1)),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
 
@@ -1124,6 +1147,44 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DayArrowButton extends StatelessWidget {
+  const _DayArrowButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: PeriodColors.white.withValues(alpha: 0.85),
+      shape: const CircleBorder(),
+      elevation: 1,
+      shadowColor: PeriodColors.ink.withValues(alpha: 0.12),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: Tooltip(
+          message: tooltip,
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(
+              icon,
+              size: 26,
+              color: PeriodColors.berryPink,
+            ),
+          ),
         ),
       ),
     );
