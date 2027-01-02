@@ -209,35 +209,37 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
               SafeArea(
                 bottom: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
+                  padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: PoppyFrostPill(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 5,
-                      ),
-                      borderRadius: 14,
+                    child: InkWell(
                       onTap: widget.onBackToHub,
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            size: 13,
-                            color: PoppyColors.ink,
-                          ),
-                          SizedBox(width: 5),
-                          Text(
-                            'Pawket',
-                            style: TextStyle(
-                              fontFamily: 'Fredoka',
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: PoppyColors.ink,
+                      borderRadius: BorderRadius.circular(10),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 11,
+                              color: PoppyColors.ink.withValues(alpha: 0.72),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 3),
+                            Text(
+                              'Pawket',
+                              style: TextStyle(
+                                fontFamily: 'Fredoka',
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: PoppyColors.ink.withValues(alpha: 0.72),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

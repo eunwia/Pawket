@@ -636,7 +636,7 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         child: Column(
           children: [
             // Header: notification bell.

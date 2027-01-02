@@ -146,7 +146,7 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
             child: Column(
               children: [
                 Row(

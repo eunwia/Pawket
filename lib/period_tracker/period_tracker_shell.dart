@@ -66,40 +66,36 @@ class _PeriodTrackerShellState extends State<PeriodTrackerShell> {
                 SafeArea(
                   bottom: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                    padding: const EdgeInsets.fromLTRB(14, 2, 14, 0),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Material(
-                        color: PeriodColors.white.withValues(alpha: 0.78),
-                        borderRadius: BorderRadius.circular(14),
-                        child: InkWell(
-                          onTap: widget.onBackToHub,
-                          borderRadius: BorderRadius.circular(14),
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 11,
-                              vertical: 5,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.arrow_back_ios_new_rounded,
-                                  size: 13,
-                                  color: PeriodColors.ink,
+                      child: InkWell(
+                        onTap: widget.onBackToHub,
+                        borderRadius: BorderRadius.circular(10),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                size: 11,
+                                color: PeriodColors.ink.withValues(alpha: 0.68),
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                'Pawket',
+                                style: TextStyle(
+                                  fontFamily: 'Fredoka',
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: PeriodColors.ink.withValues(alpha: 0.68),
                                 ),
-                                SizedBox(width: 5),
-                                Text(
-                                  'Pawket',
-                                  style: TextStyle(
-                                    fontFamily: 'Fredoka',
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: PeriodColors.ink,
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       ),

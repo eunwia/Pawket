@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../state/pawket_profile_store.dart';
+import '../period_models.dart';
 import '../period_store.dart';
 import '../period_theme.dart';
 
@@ -15,59 +16,6 @@ class PeriodProfileScreen extends StatelessWidget {
   final PawketProfileStore? profileStore;
   final VoidCallback onBackToHub;
 
-  Future<void> _editName(BuildContext context) async {
-    final controller = TextEditingController(text: store.userName);
-    final result = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: PeriodColors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text(
-          'Your name',
-          style: TextStyle(
-            fontFamily: 'Fredoka',
-            fontWeight: FontWeight.w700,
-            color: PeriodColors.ink,
-          ),
-        ),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(
-            hintText: 'Enter your name',
-            filled: true,
-            fillColor: PeriodColors.trackGray.withValues(alpha: 0.45),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: PeriodColors.berryPink,
-              foregroundColor: PeriodColors.white,
-              elevation: 0,
-            ),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-    if (result != null) {
-      if (profileStore != null) {
-        await profileStore!.setUserName(result);
-      }
-      await store.setUserName(result);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final ranges = store.periodRanges;
@@ -77,7 +25,7 @@ class PeriodProfileScreen extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
         children: [
           const Text(
             'Mochi · Profile',
@@ -88,9 +36,9 @@ class PeriodProfileScreen extends StatelessWidget {
               color: PeriodColors.ink,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
-          // Profile header card.
+          // Read-only profile summary card (name is edited from the Pawket dashboard).
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
@@ -144,17 +92,13 @@ class PeriodProfileScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                IconButton(
-                  onPressed: () => _editName(context),
-                  tooltip: 'Edit name',
-                  icon: const Icon(
-                    Icons.edit_rounded,
-                    color: PeriodColors.berryPink,
-                  ),
-                ),
               ],
             ),
           ),
+          const SizedBox(height: 14),
+
+          // Graphical period overview card.
+          _CycleOverviewCard(store: store),
           const SizedBox(height: 14),
 
           // Cycle settings card.
@@ -267,6 +211,332 @@ class PeriodProfileScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _CycleOverviewCard extends StatelessWidget {
+  const _CycleOverviewCard({required this.store});
+  final PeriodStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = PeriodStore.dateOnly(DateTime.now());
+    final ranges = store.periodRanges;
+    final avgPeriod = ranges.isNotEmpty
+        ? (ranges.map((r) => r.lengthDays).reduce((a, b) => a + b) /
+                ranges.length)
+            .round()
+        : store.defaultPeriodLength;
+    final daysUntilNext = store.daysUntilNextPeriod(now);
+    final nextText = daysUntilNext == null
+        ? '--'
+        : daysUntilNext > 0
+            ? 'In ${daysUntilNext}d'
+            : daysUntilNext == 0
+                ? 'Today'
+                : 'Due';
+
+    // Build last 6 months period-day counts.
+    final monthStats = <({String label, int days})>[];
+    var maxDays = 5;
+    for (var i = 5; i >= 0; i--) {
+      final monthDate = DateTime(now.year, now.month - i, 1);
+      final count = store.periodDates.where((key) {
+        final d = PeriodStore.parseKey(key);
+        return d.year == monthDate.year && d.month == monthDate.month;
+      }).length;
+      if (count > maxDays) maxDays = count;
+      monthStats.add((
+        label: PeriodStore.monthName(monthDate.month).substring(0, 3),
+        days: count,
+      ));
+    }
+
+    // Flow distribution across logged days.
+    var lightCount = 0;
+    var mediumCount = 0;
+    var heavyCount = 0;
+    for (final log in store.dayLogs.values) {
+      switch (log.flow?.name) {
+        case 'light':
+          lightCount++;
+          break;
+        case 'medium':
+          mediumCount++;
+          break;
+        case 'heavy':
+          heavyCount++;
+          break;
+        default:
+          break;
+      }
+    }
+    final flowTotal = lightCount + mediumCount + heavyCount;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: PeriodColors.white,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: PeriodColors.ink.withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Period Overview',
+            style: TextStyle(
+              fontFamily: 'Fredoka',
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: PeriodColors.ink,
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Quick stats row.
+          Row(
+            children: [
+              Expanded(
+                child: _StatPill(
+                  label: 'Avg cycle',
+                  value: '${store.effectiveCycleLength}d',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _StatPill(
+                  label: 'Avg period',
+                  value: '${avgPeriod}d',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _StatPill(
+                  label: 'Next',
+                  value: nextText,
+                  accent: true,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // 6-month bar chart of logged period days.
+          const Text(
+            'Last 6 months (days logged)',
+            style: TextStyle(
+              fontFamily: 'Fredoka',
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+              color: PeriodColors.mutedInk,
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 104,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: monthStats.map((stat) {
+                final ratio = stat.days / maxDays;
+                final barHeight = stat.days == 0 ? 6.0 : (ratio * 64).clamp(10.0, 64.0);
+                return Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        stat.days > 0 ? '${stat.days}' : '',
+                        style: const TextStyle(
+                          fontFamily: 'Fredoka',
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: PeriodColors.berryPink,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 240),
+                        width: 24,
+                        height: barHeight,
+                        decoration: BoxDecoration(
+                          color: stat.days > 0
+                              ? PeriodColors.berryPink
+                              : PeriodColors.trackGray,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        stat.label,
+                        style: const TextStyle(
+                          fontFamily: 'Fredoka',
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          color: PeriodColors.mutedInk,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          const Divider(height: 24, color: PeriodColors.trackGray),
+
+          // Flow breakdown bar.
+          const Text(
+            'Flow breakdown',
+            style: TextStyle(
+              fontFamily: 'Fredoka',
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+              color: PeriodColors.mutedInk,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (flowTotal == 0)
+            const Text(
+              'Log flow during check-in to see your pattern here.',
+              style: TextStyle(
+                fontFamily: 'Fredoka',
+                fontSize: 12.5,
+                color: PeriodColors.mutedInk,
+              ),
+            )
+          else ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(
+                height: 12,
+                child: Row(
+                  children: [
+                    if (lightCount > 0)
+                      Expanded(
+                        flex: lightCount,
+                        child: ColoredBox(color: PeriodFlow.light.color),
+                      ),
+                    if (mediumCount > 0)
+                      Expanded(
+                        flex: mediumCount,
+                        child: ColoredBox(color: PeriodFlow.medium.color),
+                      ),
+                    if (heavyCount > 0)
+                      Expanded(
+                        flex: heavyCount,
+                        child: ColoredBox(color: PeriodFlow.heavy.color),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                _FlowLegendDot(
+                  color: PeriodFlow.light.color,
+                  label: 'Light ($lightCount)',
+                ),
+                _FlowLegendDot(
+                  color: PeriodFlow.medium.color,
+                  label: 'Medium ($mediumCount)',
+                ),
+                _FlowLegendDot(
+                  color: PeriodFlow.heavy.color,
+                  label: 'Heavy ($heavyCount)',
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _StatPill extends StatelessWidget {
+  const _StatPill({
+    required this.label,
+    required this.value,
+    this.accent = false,
+  });
+
+  final String label;
+  final String value;
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: accent
+            ? PeriodColors.berryPinkTint
+            : PeriodColors.trackGray.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              fontFamily: 'Fredoka',
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: accent ? PeriodColors.berryPink : PeriodColors.ink,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'Fredoka',
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+              color: PeriodColors.mutedInk,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FlowLegendDot extends StatelessWidget {
+  const _FlowLegendDot({required this.color, required this.label});
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'Fredoka',
+            fontSize: 12,
+            color: PeriodColors.ink,
+          ),
+        ),
+      ],
     );
   }
 }
