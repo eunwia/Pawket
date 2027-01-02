@@ -8,7 +8,8 @@ import 'item_history_screen.dart';
 
 enum _BuySection {
   general('General'),
-  onlineShopping('Online shopping');
+  onlineShopping('Online shopping'),
+  errands('Errands');
 
   const _BuySection(this.label);
   final String label;
@@ -38,7 +39,9 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
       existingItem: item,
       initialCategory: _section == _BuySection.onlineShopping
           ? ItemCategory.onlineShopping
-          : null,
+          : _section == _BuySection.errands
+              ? ItemCategory.errands
+              : null,
     );
   }
 
@@ -107,7 +110,11 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
     if (_section == _BuySection.onlineShopping) {
       return item.category == ItemCategory.onlineShopping;
     }
-    return item.category != ItemCategory.onlineShopping;
+    if (_section == _BuySection.errands) {
+      return item.category == ItemCategory.errands;
+    }
+    return item.category != ItemCategory.onlineShopping &&
+        item.category != ItemCategory.errands;
   }
 
   @override
@@ -132,12 +139,20 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
         laterItems.fold<double>(0, (sum, e) => sum + e.price);
     final generalUncheckedCount = allItems
         .where(
-          (e) => !e.isChecked && e.category != ItemCategory.onlineShopping,
+          (e) =>
+              !e.isChecked &&
+              e.category != ItemCategory.onlineShopping &&
+              e.category != ItemCategory.errands,
         )
         .length;
     final onlineUncheckedCount = allItems
         .where(
           (e) => !e.isChecked && e.category == ItemCategory.onlineShopping,
+        )
+        .length;
+    final errandsUncheckedCount = allItems
+        .where(
+          (e) => !e.isChecked && e.category == ItemCategory.errands,
         )
         .length;
 
@@ -310,17 +325,20 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
                 final selected = _section == sec;
                 final count = sec == _BuySection.general
                     ? generalUncheckedCount
-                    : onlineUncheckedCount;
+                    : sec == _BuySection.onlineShopping
+                        ? onlineUncheckedCount
+                        : errandsUncheckedCount;
                 return Expanded(
                   child: Padding(
                     padding: EdgeInsets.only(
-                      right: sec == _BuySection.general ? 8 : 0,
+                      right: sec != _BuySection.errands ? 6 : 0,
                     ),
                     child: GestureDetector(
                       onTap: () => setState(() => _section = sec),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 140),
                         height: 38,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: selected
@@ -339,14 +357,18 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
                                 ]
                               : null,
                         ),
-                        child: Text(
-                          '${sec.label} ($count)',
-                          style: TextStyle(
-                            fontFamily: 'Fredoka',
-                            fontSize: 13.5,
-                            fontWeight:
-                                selected ? FontWeight.w700 : FontWeight.w500,
-                            color: PoppyColors.ink,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '${sec.label} ($count)',
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontFamily: 'Fredoka',
+                              fontSize: 13,
+                              fontWeight:
+                                  selected ? FontWeight.w700 : FontWeight.w500,
+                              color: PoppyColors.ink,
+                            ),
                           ),
                         ),
                       ),

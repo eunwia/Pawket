@@ -74,6 +74,12 @@ enum ItemCategory {
     'assets/category-icon/online-shopping.png',
     Icons.local_shipping_rounded,
     PoppyColors.softPink,
+  ),
+  errands(
+    'Errands',
+    'assets/category-icon/groceries.png',
+    Icons.storefront_rounded,
+    PoppyColors.mint,
   );
 
   const ItemCategory(this.label, this.assetPath, this.icon, this.chipColor);
