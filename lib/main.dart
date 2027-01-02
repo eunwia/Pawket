@@ -209,36 +209,39 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
               SafeArea(
                 bottom: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: InkWell(
-                      onTap: widget.onBackToHub,
-                      borderRadius: BorderRadius.circular(10),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              size: 11,
-                              color: PoppyColors.ink.withValues(alpha: 0.72),
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              'Pawket',
-                              style: TextStyle(
-                                fontFamily: 'Fredoka',
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: PoppyColors.ink.withValues(alpha: 0.72),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: widget.onBackToHub,
+                        borderRadius: BorderRadius.circular(12),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                size: 14,
+                                color: PoppyColors.ink.withValues(alpha: 0.78),
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 5),
+                              Text(
+                                'Pawket',
+                                style: TextStyle(
+                                  fontFamily: 'Fredoka',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: PoppyColors.ink.withValues(alpha: 0.78),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
