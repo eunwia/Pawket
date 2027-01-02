@@ -48,62 +48,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
         .toList();
     if (selectedTxs.isEmpty) return;
 
-    final controller = TextEditingController(
-      text: selectedTxs.first.note.trim(),
-    );
     final result = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: PoppyColors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text(
-          'Group selected items',
-          style: TextStyle(
-            fontFamily: 'Fredoka',
-            fontWeight: FontWeight.w700,
-            color: PoppyColors.ink,
-          ),
-        ),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            hintText: 'e.g. Groceries, Coffee, Bills',
-            filled: true,
-            fillColor: PoppyColors.frost,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final text = controller.text.trim();
-              if (text.isNotEmpty) {
-                Navigator.pop(context, text);
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: PoppyColors.yellow,
-              foregroundColor: PoppyColors.ink,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            child: const Text('Group'),
-          ),
-        ],
+      builder: (_) => _GroupNameDialog(
+        initialText: selectedTxs.first.note.trim(),
       ),
     );
-    controller.dispose();
 
     if (result == null || result.isEmpty || !mounted) return;
     for (final tx in selectedTxs) {
@@ -1007,6 +957,83 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _GroupNameDialog extends StatefulWidget {
+  const _GroupNameDialog({required this.initialText});
+  final String initialText;
+
+  @override
+  State<_GroupNameDialog> createState() => _GroupNameDialogState();
+}
+
+class _GroupNameDialogState extends State<_GroupNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialText);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: PoppyColors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      title: const Text(
+        'Group selected items',
+        style: TextStyle(
+          fontFamily: 'Fredoka',
+          fontWeight: FontWeight.w700,
+          color: PoppyColors.ink,
+        ),
+      ),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(
+          hintText: 'e.g. Groceries, Coffee, Bills',
+          filled: true,
+          fillColor: PoppyColors.frost,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide.none,
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            final text = _controller.text.trim();
+            if (text.isNotEmpty) {
+              Navigator.pop(context, text);
+            }
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: PoppyColors.yellow,
+            foregroundColor: PoppyColors.ink,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+          child: const Text('Group'),
+        ),
+      ],
     );
   }
 }
