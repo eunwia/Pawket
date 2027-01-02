@@ -274,12 +274,12 @@ class _HubCategoryCard extends StatelessWidget {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
+                        horizontal: 18,
+                        vertical: 8,
                       ),
                       decoration: BoxDecoration(
                         color: pillColor,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(22),
                       ),
                       child: Text(
                         badgeLabel,
@@ -287,7 +287,7 @@ class _HubCategoryCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontFamily: 'Fredoka',
-                          fontSize: 16,
+                          fontSize: 19,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
                         ),

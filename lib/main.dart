@@ -121,6 +121,8 @@ class _PoppyAppState extends State<PoppyApp> with WidgetsBindingObserver {
                 )
               : PoppyHomeShell(
                   store: widget.store,
+                  periodStore: _periodStore,
+                  profileStore: _profileStore,
                   onLockApp: () => setState(() => _unlocked = false),
                   onBackToHub: () =>
                       setState(() => _activeApp = SuperAppChoice.hub),
@@ -158,11 +160,15 @@ class PoppyHomeShell extends StatefulWidget {
   const PoppyHomeShell({
     super.key,
     required this.store,
+    this.periodStore,
+    this.profileStore,
     this.onLockApp,
     this.onBackToHub,
   });
 
   final PoppyStore store;
+  final PeriodStore? periodStore;
+  final PawketProfileStore? profileStore;
   final VoidCallback? onLockApp;
   final VoidCallback? onBackToHub;
 
@@ -191,6 +197,8 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
       case 4:
         content = ProfileScreen(
           store: widget.store,
+          periodStore: widget.periodStore,
+          profileStore: widget.profileStore,
           onLockApp: widget.onLockApp,
         );
       default:

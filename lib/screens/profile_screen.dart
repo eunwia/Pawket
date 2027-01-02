@@ -1,7 +1,11 @@
 import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import '../models/poppy_models.dart';
+import '../period_tracker/period_store.dart';
+import '../services/backup_service.dart';
 import '../services/home_widget_service.dart';
+import '../state/pawket_profile_store.dart';
 import '../state/poppy_store.dart';
 import '../theme/poppy_theme.dart';
 import '../widgets/poppy_widgets.dart';
@@ -11,11 +15,91 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
     required this.store,
+    this.periodStore,
+    this.profileStore,
     this.onLockApp,
   });
 
   final PoppyStore store;
+  final PeriodStore? periodStore;
+  final PawketProfileStore? profileStore;
   final VoidCallback? onLockApp;
+
+  Future<void> _exportBackup(BuildContext context) async {
+    final json = await PawketBackupService.exportToJson();
+    await Clipboard.setData(ClipboardData(text: json));
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: PoppyColors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text(
+          'Backup copied!',
+          style: TextStyle(
+            fontFamily: 'Fredoka',
+            fontWeight: FontWeight.w700,
+            color: PoppyColors.ink,
+          ),
+        ),
+        content: const Text(
+          'All your Luna, Mochi & Pawket data has been copied to your clipboard as JSON.\n\nPaste and save it somewhere safe (Notes, Drive, etc.) so you can restore anytime.',
+          style: TextStyle(
+            fontFamily: 'Fredoka',
+            fontSize: 13.5,
+            color: PoppyColors.ink,
+          ),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: PoppyColors.yellow,
+              foregroundColor: PoppyColors.ink,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: const Text('Got it!'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _importBackup(BuildContext context) async {
+    final raw = await showDialog<String>(
+      context: context,
+      builder: (_) => const _ImportBackupDialog(),
+    );
+    if (raw == null || raw.trim().isEmpty || !context.mounted) return;
+    try {
+      final restored = await PawketBackupService.importFromJson(raw);
+      await store.load();
+      if (periodStore != null) {
+        await periodStore!.load();
+      }
+      if (profileStore != null) {
+        await profileStore!.load(fallbackName: periodStore?.userName);
+      }
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Restored $restored backup entries!'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not restore backup: $e'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
 
   List<BuyItem> get _sectionUncheckedItems {
     final unchecked = store.items.where((e) => !e.isChecked).toList();
@@ -501,6 +585,49 @@ class ProfileScreen extends StatelessWidget {
             PoppyCard(
               padding: const EdgeInsets.all(18),
               borderRadius: 24,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Backup & Restore',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Save a copy of all Luna & Mochi data so you can restore it anytime.',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: PoppyButton(
+                          label: 'Export data',
+                          icon: Icons.upload_rounded,
+                          color: PoppyColors.softYellow,
+                          textColor: PoppyColors.ink,
+                          onPressed: () => _exportBackup(context),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: PoppyButton(
+                          label: 'Import data',
+                          icon: Icons.download_rounded,
+                          color: PoppyColors.skyTop,
+                          textColor: PoppyColors.ink,
+                          onPressed: () => _importBackup(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            PoppyCard(
+              padding: const EdgeInsets.all(18),
+              borderRadius: 24,
               child: Row(
                 children: [
                   Container(
@@ -538,6 +665,91 @@ class ProfileScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ImportBackupDialog extends StatefulWidget {
+  const _ImportBackupDialog();
+
+  @override
+  State<_ImportBackupDialog> createState() => _ImportBackupDialogState();
+}
+
+class _ImportBackupDialogState extends State<_ImportBackupDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pasteFromClipboard() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (data?.text != null && mounted) {
+      setState(() => _controller.text = data!.text!);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: PoppyColors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      title: const Text(
+        'Import backup',
+        style: TextStyle(
+          fontFamily: 'Fredoka',
+          fontWeight: FontWeight.w700,
+          color: PoppyColors.ink,
+        ),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _controller,
+            maxLines: 5,
+            decoration: InputDecoration(
+              hintText: 'Paste your exported JSON backup here',
+              filled: true,
+              fillColor: PoppyColors.frost,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _pasteFromClipboard,
+              icon: const Icon(Icons.paste_rounded, size: 16),
+              label: const Text('Paste from clipboard'),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(context, _controller.text),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: PoppyColors.yellow,
+            foregroundColor: PoppyColors.ink,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+          child: const Text('Restore'),
+        ),
+      ],
     );
   }
 }
