@@ -25,6 +25,7 @@ class PeriodCalendarScreen extends StatefulWidget {
 
 class _PeriodCalendarScreenState extends State<PeriodCalendarScreen> {
   static const _headers = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  static const _predictedYellow = Color(0xFFFFF3B0);
 
   late bool _isYearView;
   late bool _isEditingDates;
@@ -121,6 +122,12 @@ class _PeriodCalendarScreenState extends State<PeriodCalendarScreen> {
                 ),
               ),
 
+              // Legend at the very top, visible on both Month and Year views.
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: _CalendarLegend(),
+              ),
+
               if (_isEditingDates)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
@@ -204,12 +211,11 @@ class _PeriodCalendarScreenState extends State<PeriodCalendarScreen> {
                               store: widget.store,
                               selectedDate: widget.selectedDate,
                               headers: _headers,
+                              predictedColor: _predictedYellow,
                               onDayTap: _onDayTap,
                             ),
                             const SizedBox(height: 16),
                           ],
-                          // Legend.
-                          const _CalendarLegend(),
                         ],
                       ),
               ),
@@ -310,6 +316,7 @@ class _PeriodCalendarScreenState extends State<PeriodCalendarScreen> {
                 year: _anchorYear,
                 month: month,
                 store: widget.store,
+                predictedColor: _predictedYellow,
               ),
             );
           },
@@ -371,6 +378,7 @@ class _MonthCard extends StatelessWidget {
     required this.store,
     required this.selectedDate,
     required this.headers,
+    required this.predictedColor,
     required this.onDayTap,
   });
 
@@ -379,6 +387,7 @@ class _MonthCard extends StatelessWidget {
   final PeriodStore store;
   final DateTime selectedDate;
   final List<String> headers;
+  final Color predictedColor;
   final ValueChanged<DateTime> onDayTap;
 
   @override
@@ -446,6 +455,10 @@ class _MonthCard extends StatelessWidget {
                     return const Expanded(child: SizedBox(height: 40));
                   }
                   final date = DateTime(year, month, dayNum);
+                  final today = PeriodStore.dateOnly(DateTime.now());
+                  final tomorrow = today.add(const Duration(days: 1));
+                  final isToday = date == today;
+                  final isTomorrow = date == tomorrow;
                   final isSelected = PeriodStore.dateKey(date) ==
                       PeriodStore.dateKey(selectedDate);
                   final isPeriod = store.isPeriodDay(date);
@@ -470,30 +483,22 @@ class _MonthCard extends StatelessWidget {
                               child: Stack(
                                 alignment: Alignment.center,
                                 children: [
-                                  if (isSelected)
+                                  // Base fill: logged period = full color circle, predicted = pastel yellow, fertile = light green.
+                                  if (isPeriod)
                                     Container(
                                       width: 32,
                                       height: 32,
                                       decoration: BoxDecoration(
-                                        color: isPeriod
-                                            ? flowColor
-                                            : PeriodColors.berryPink,
-                                        shape: BoxShape.circle,
-                                      ),
-                                    )
-                                  else if (isPeriod)
-                                    CustomPaint(
-                                      size: const Size(32, 32),
-                                      painter: _DashedCirclePainter(
                                         color: flowColor,
+                                        shape: BoxShape.circle,
                                       ),
                                     )
                                   else if (isPredicted)
                                     Container(
                                       width: 32,
                                       height: 32,
-                                      decoration: const BoxDecoration(
-                                        color: PeriodColors.berryPinkTint,
+                                      decoration: BoxDecoration(
+                                        color: predictedColor,
                                         shape: BoxShape.circle,
                                       ),
                                     )
@@ -506,15 +511,56 @@ class _MonthCard extends StatelessWidget {
                                         shape: BoxShape.circle,
                                       ),
                                     ),
+
+                                  // Outlines for unlogged Today (solid) and Tomorrow (broken lines).
+                                  if (!isPeriod && isToday)
+                                    Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: PeriodColors.berryPink,
+                                          width: 2,
+                                        ),
+                                      ),
+                                    )
+                                  else if (!isPeriod && isTomorrow)
+                                    CustomPaint(
+                                      size: const Size(32, 32),
+                                      painter: _DashedCirclePainter(
+                                        color: PeriodColors.berryPink,
+                                      ),
+                                    ),
+
+                                  // Subtle selection halo when tapping a non-period day.
+                                  if (isSelected &&
+                                      !isPeriod &&
+                                      !isToday &&
+                                      !isTomorrow)
+                                    Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: PeriodColors.ink
+                                              .withValues(alpha: 0.35),
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                    ),
+
                                   Text(
                                     '$dayNum',
                                     style: TextStyle(
                                       fontFamily: 'Fredoka',
                                       fontSize: 13.5,
-                                      fontWeight: (isSelected || isPeriod)
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      color: isSelected
+                                      fontWeight:
+                                          (isPeriod || isToday || isSelected)
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
+                                      color: isPeriod
                                           ? PeriodColors.white
                                           : PeriodColors.ink,
                                     ),
@@ -530,7 +576,7 @@ class _MonthCard extends StatelessWidget {
                                   style: const TextStyle(fontSize: 10.5),
                                 ),
                               )
-                            else if (hasLog && !isSelected)
+                            else if (hasLog && !isPeriod)
                               Positioned(
                                 bottom: 3,
                                 child: Container(
@@ -561,17 +607,21 @@ class _MiniMonthCard extends StatelessWidget {
     required this.year,
     required this.month,
     required this.store,
+    required this.predictedColor,
   });
 
   final int year;
   final int month;
   final PeriodStore store;
+  final Color predictedColor;
 
   @override
   Widget build(BuildContext context) {
     final firstDay = DateTime(year, month, 1);
     final daysInMonth = DateTime(year, month + 1, 0).day;
     final leadingBlanks = firstDay.weekday % 7;
+    final today = PeriodStore.dateOnly(DateTime.now());
+    final tomorrow = today.add(const Duration(days: 1));
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -610,31 +660,78 @@ class _MiniMonthCard extends StatelessWidget {
                 final dayNum = index - leadingBlanks + 1;
                 if (dayNum < 1) return const SizedBox.shrink();
                 final date = DateTime(year, month, dayNum);
+                final isToday = date == today;
+                final isTomorrow = date == tomorrow;
                 final isPeriod = store.isPeriodDay(date);
                 final isPredicted = store.isPredictedPeriodDay(date);
+                final isFertile =
+                    store.planningPregnancy && store.isFertileDay(date);
+                final flowColor =
+                    store.logForDate(date).flow?.color ?? PeriodColors.berryPink;
 
                 return Center(
-                  child: Container(
-                    width: 17,
-                    height: 17,
+                  child: Stack(
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: isPeriod
-                          ? PeriodColors.berryPink
-                          : isPredicted
-                              ? PeriodColors.berryPinkSoft
-                              : Colors.transparent,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      '$dayNum',
-                      style: TextStyle(
-                        fontFamily: 'Fredoka',
-                        fontSize: 8.5,
-                        fontWeight: FontWeight.w600,
-                        color: isPeriod ? PeriodColors.white : PeriodColors.ink,
+                    children: [
+                      if (isPeriod)
+                        Container(
+                          width: 18,
+                          height: 18,
+                          decoration: BoxDecoration(
+                            color: flowColor,
+                            shape: BoxShape.circle,
+                          ),
+                        )
+                      else if (isPredicted)
+                        Container(
+                          width: 18,
+                          height: 18,
+                          decoration: BoxDecoration(
+                            color: predictedColor,
+                            shape: BoxShape.circle,
+                          ),
+                        )
+                      else if (isFertile)
+                        Container(
+                          width: 18,
+                          height: 18,
+                          decoration: const BoxDecoration(
+                            color: PeriodColors.mintSoft,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      if (!isPeriod && isToday)
+                        Container(
+                          width: 18,
+                          height: 18,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: PeriodColors.berryPink,
+                              width: 1.4,
+                            ),
+                          ),
+                        )
+                      else if (!isPeriod && isTomorrow)
+                        CustomPaint(
+                          size: const Size(18, 18),
+                          painter: _DashedCirclePainter(
+                            color: PeriodColors.berryPink,
+                          ),
+                        ),
+                      Text(
+                        '$dayNum',
+                        style: TextStyle(
+                          fontFamily: 'Fredoka',
+                          fontSize: 8.5,
+                          fontWeight: (isPeriod || isToday)
+                              ? FontWeight.w700
+                              : FontWeight.w600,
+                          color:
+                              isPeriod ? PeriodColors.white : PeriodColors.ink,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 );
               },
@@ -651,56 +748,93 @@ class _CalendarLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 14,
-      runSpacing: 8,
-      children: [
-        _legendItem(
-          child: Container(
-            width: 12,
-            height: 12,
-            decoration: const BoxDecoration(
-              color: Color(0xFFF48FB1),
-              shape: BoxShape.circle,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: PeriodColors.white.withValues(alpha: 0.78),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 12,
+        runSpacing: 6,
+        children: [
+          _legendItem(
+            child: Container(
+              width: 11,
+              height: 11,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF48FB1),
+                shape: BoxShape.circle,
+              ),
             ),
+            label: 'Light',
           ),
-          label: 'Light',
-        ),
-        _legendItem(
-          child: Container(
-            width: 12,
-            height: 12,
-            decoration: const BoxDecoration(
-              color: Color(0xFFD83E67),
-              shape: BoxShape.circle,
+          _legendItem(
+            child: Container(
+              width: 11,
+              height: 11,
+              decoration: const BoxDecoration(
+                color: Color(0xFFD83E67),
+                shape: BoxShape.circle,
+              ),
             ),
+            label: 'Medium',
           ),
-          label: 'Medium',
-        ),
-        _legendItem(
-          child: Container(
-            width: 12,
-            height: 12,
-            decoration: const BoxDecoration(
-              color: Color(0xFFC62828),
-              shape: BoxShape.circle,
+          _legendItem(
+            child: Container(
+              width: 11,
+              height: 11,
+              decoration: const BoxDecoration(
+                color: Color(0xFFC62828),
+                shape: BoxShape.circle,
+              ),
             ),
+            label: 'Heavy',
           ),
-          label: 'Heavy',
-        ),
-        _legendItem(
-          child: Container(
-            width: 14,
-            height: 14,
-            decoration: const BoxDecoration(
-              color: PeriodColors.berryPinkTint,
-              shape: BoxShape.circle,
+          _legendItem(
+            child: Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: PeriodColors.berryPink, width: 1.8),
+              ),
             ),
+            label: 'Today',
           ),
-          label: 'Predicted',
-        ),
-      ],
+          _legendItem(
+            child: CustomPaint(
+              size: const Size(12, 12),
+              painter: _DashedCirclePainter(color: PeriodColors.berryPink),
+            ),
+            label: 'Tomorrow',
+          ),
+          _legendItem(
+            child: Container(
+              width: 12,
+              height: 12,
+              decoration: const BoxDecoration(
+                color: Color(0xFFFFF3B0),
+                shape: BoxShape.circle,
+              ),
+            ),
+            label: 'Predicted',
+          ),
+          _legendItem(
+            child: Container(
+              width: 12,
+              height: 12,
+              decoration: const BoxDecoration(
+                color: PeriodColors.mintSoft,
+                shape: BoxShape.circle,
+              ),
+            ),
+            label: 'Fertile',
+          ),
+        ],
+      ),
     );
   }
 
