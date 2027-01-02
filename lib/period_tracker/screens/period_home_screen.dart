@@ -623,7 +623,9 @@ class _PeriodHomeScreenState extends State<PeriodHomeScreen> {
     final progress = cycleDay != null
         ? (cycleDay / cycleLen).clamp(0.08, 1.0)
         : 0.25;
-    final activeColor = dayLog.flow?.color ?? PeriodColors.berryPink;
+    final activeColor = isLogged
+        ? (dayLog.flow?.color ?? PeriodColors.berryPink)
+        : const Color(0xFF9EA4B0);
 
     final logButtonLabel = isLogged
         ? 'Logged ✓ · Update Check-in'
