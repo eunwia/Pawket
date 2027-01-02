@@ -109,6 +109,8 @@ class _PoppyAppState extends State<PoppyApp> with WidgetsBindingObserver {
               : PoppyHomeShell(
                   store: widget.store,
                   onLockApp: () => setState(() => _unlocked = false),
+                  onBackToHub: () =>
+                      setState(() => _activeApp = SuperAppChoice.hub),
                 ),
         );
       case SuperAppChoice.periodTracker:
@@ -143,10 +145,12 @@ class PoppyHomeShell extends StatefulWidget {
     super.key,
     required this.store,
     this.onLockApp,
+    this.onBackToHub,
   });
 
   final PoppyStore store;
   final VoidCallback? onLockApp;
+  final VoidCallback? onBackToHub;
 
   @override
   State<PoppyHomeShell> createState() => _PoppyHomeShellState();
@@ -163,7 +167,10 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
     Widget content;
     switch (index) {
       case 0:
-        content = ToBuyScreen(store: widget.store);
+        content = ToBuyScreen(
+          store: widget.store,
+          onBackToHub: widget.onBackToHub,
+        );
       case 1:
         content = MoneyScreen(store: widget.store);
       case 2:
