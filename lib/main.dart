@@ -183,9 +183,9 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
       case 0:
         content = ToBuyScreen(store: widget.store);
       case 1:
-        content = MoneyScreen(store: widget.store);
-      case 2:
         content = CalendarScreen(store: widget.store);
+      case 2:
+        content = MoneyScreen(store: widget.store);
       case 3:
         content = HistoryScreen(store: widget.store);
       case 4:
@@ -290,8 +290,8 @@ class _FinchBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     const items = [
       (label: 'Buy', icon: Icons.favorite_rounded),
-      (label: 'Money', icon: Icons.account_balance_wallet_rounded),
       (label: 'Calendar', icon: Icons.calendar_month_rounded),
+      (label: 'Money', icon: Icons.account_balance_wallet_rounded),
       (label: 'History', icon: Icons.receipt_long_rounded),
       (label: 'Profile', icon: Icons.person_rounded),
     ];

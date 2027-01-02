@@ -25,6 +25,8 @@ class HistoryScreen extends StatefulWidget {
 
 class _HistoryScreenState extends State<HistoryScreen> {
   HistoryFilter _filter = HistoryFilter.all;
+  bool _groupByItem = false;
+  final Set<String> _expandedGroups = {};
 
   List<MoneyTransaction> get _filteredTransactions {
     final all = widget.store.transactions;
@@ -36,6 +38,47 @@ class _HistoryScreenState extends State<HistoryScreen> {
       case HistoryFilter.outFlow:
         return all.where((t) => t.type == TransactionType.spent).toList();
     }
+  }
+
+  String _groupLabelFor(MoneyTransaction tx) {
+    final trimmed = tx.note.trim();
+    if (trimmed.isNotEmpty) return trimmed;
+    return tx.type == TransactionType.payday ? 'Payday' : 'Spent';
+  }
+
+  List<({String key, String label, List<MoneyTransaction> items, double net, double totalAbs, bool isPaydayOnly})>
+      _buildGroups(List<MoneyTransaction> transactions) {
+    final map = <String, List<MoneyTransaction>>{};
+    final displayLabels = <String, String>{};
+    for (final tx in transactions) {
+      final label = _groupLabelFor(tx);
+      final key = label.toLowerCase();
+      displayLabels.putIfAbsent(key, () => label);
+      map.putIfAbsent(key, () => []).add(tx);
+    }
+
+    final groups = map.entries.map((entry) {
+      final items = entry.value;
+      final net = items.fold<double>(
+        0,
+        (sum, t) =>
+            sum + (t.type == TransactionType.payday ? t.amount : -t.amount),
+      );
+      final totalAbs = items.fold<double>(0, (sum, t) => sum + t.amount);
+      final isPaydayOnly =
+          items.every((t) => t.type == TransactionType.payday);
+      return (
+        key: entry.key,
+        label: displayLabels[entry.key]!,
+        items: items,
+        net: net,
+        totalAbs: totalAbs,
+        isPaydayOnly: isPaydayOnly,
+      );
+    }).toList();
+
+    groups.sort((a, b) => b.totalAbs.compareTo(a.totalAbs));
+    return groups;
   }
 
   Future<bool> _confirmDeleteTransaction(
@@ -63,6 +106,157 @@ class _HistoryScreenState extends State<HistoryScreen> {
         store: widget.store,
         transaction: tx,
       ),
+    );
+  }
+
+  Widget _buildGroupedList(List<MoneyTransaction> filtered) {
+    final groups = _buildGroups(filtered);
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(18, 2, 18, 22),
+      itemCount: groups.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
+      itemBuilder: (context, index) {
+        final group = groups[index];
+        final isExpanded = _expandedGroups.contains(group.key);
+        final isPositive = group.net >= 0;
+        final amountText = isPositive
+            ? '+${formatPeso(group.net.abs())}'
+            : '-${formatPeso(group.net.abs())}';
+
+        return Column(
+          children: [
+            PoppyCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              borderRadius: 18,
+              onTap: () => setState(() {
+                if (isExpanded) {
+                  _expandedGroups.remove(group.key);
+                } else {
+                  _expandedGroups.add(group.key);
+                }
+              }),
+              child: Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: group.isPaydayOnly
+                          ? PoppyColors.softYellow
+                          : PoppyColors.softPink,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      group.isPaydayOnly
+                          ? Icons.south_west_rounded
+                          : Icons.category_rounded,
+                      size: 19,
+                      color: group.isPaydayOnly
+                          ? PoppyColors.ink
+                          : PoppyColors.red,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          group.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'Fredoka',
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            color: PoppyColors.ink,
+                          ),
+                        ),
+                        Text(
+                          '${group.items.length} ${group.items.length == 1 ? 'entry' : 'entries'}',
+                          style: TextStyle(
+                            fontFamily: 'Fredoka',
+                            fontSize: 12.5,
+                            color: PoppyColors.ink.withValues(alpha: 0.65),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    amountText,
+                    style: TextStyle(
+                      fontFamily: 'Fredoka',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: isPositive ? PoppyColors.ink : PoppyColors.red,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    isExpanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    color: PoppyColors.ink.withValues(alpha: 0.65),
+                  ),
+                ],
+              ),
+            ),
+            if (isExpanded)
+              Padding(
+                padding: const EdgeInsets.only(top: 6, left: 16),
+                child: Column(
+                  children: group.items.map((tx) {
+                    final isPayday = tx.type == TransactionType.payday;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: PoppySwipeToDelete(
+                        itemKey: ValueKey('grouped_tx_${tx.id}'),
+                        onConfirmDelete: () =>
+                            _confirmDeleteTransaction(context, tx),
+                        onDelete: () => widget.store.deleteTransaction(tx.id),
+                        child: PoppyCard(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          borderRadius: 14,
+                          onTap: () => _openEditTransaction(tx),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  formatDateTime(tx.date),
+                                  style: TextStyle(
+                                    fontFamily: 'Fredoka',
+                                    fontSize: 12.5,
+                                    color:
+                                        PoppyColors.ink.withValues(alpha: 0.72),
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '${isPayday ? '+' : '-'}${formatPeso(tx.amount)}',
+                                style: TextStyle(
+                                  fontFamily: 'Fredoka',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: isPayday
+                                      ? PoppyColors.ink
+                                      : PoppyColors.red,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 
@@ -153,7 +347,70 @@ class _HistoryScreenState extends State<HistoryScreen> {
               }).toList(),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: () => setState(() => _groupByItem = !_groupByItem),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 140),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _groupByItem
+                          ? PoppyColors.softYellow
+                          : PoppyColors.frost,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: _groupByItem
+                            ? PoppyColors.yellow
+                            : Colors.transparent,
+                        width: 1.2,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.folder_copy_rounded,
+                          size: 15,
+                          color: PoppyColors.ink.withValues(alpha: 0.85),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          _groupByItem ? 'Grouped by item' : 'Group by item',
+                          style: TextStyle(
+                            fontFamily: 'Fredoka',
+                            fontSize: 13,
+                            fontWeight: _groupByItem
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: PoppyColors.ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                if (filtered.isNotEmpty)
+                  Text(
+                    'Total: ${formatPeso(filtered.fold<double>(0, (sum, t) => sum + t.amount))}',
+                    style: const TextStyle(
+                      fontFamily: 'Fredoka',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: PoppyColors.ink,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
           Expanded(
             child: filtered.isEmpty
                 ? Center(
@@ -190,7 +447,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
                     ),
                   )
-                : ListView.separated(
+                : _groupByItem
+                    ? _buildGroupedList(filtered)
+                    : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(18, 2, 18, 22),
                     itemCount: filtered.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),

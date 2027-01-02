@@ -71,13 +71,13 @@ class PoppyStore extends ChangeNotifier {
       .where((t) => t.type == TransactionType.spent)
       .fold(0.0, (sum, t) => sum + t.amount);
 
-  double get moneyLeft => totalPay - totalSpent;
+  double get moneyLeft => totalPay <= 0 ? 0.0 : totalPay - totalSpent;
 
   double get toBuyTotal => _items
       .where((item) => !item.isChecked && item.timing == BuyTiming.thisPayday)
       .fold(0.0, (sum, item) => sum + item.price);
 
-  double get freeToUse => moneyLeft - toBuyTotal;
+  double get freeToUse => totalPay <= 0 ? 0.0 : moneyLeft - toBuyTotal;
 
   String _nextId(String prefix) {
     _idCounter += 1;
