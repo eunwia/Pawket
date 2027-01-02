@@ -92,6 +92,8 @@ flutter:
     - assets/mochi/mochi-heating-pad.png
     - assets/mochi/mochi-warm-heater.png
     - assets/mochi/mochi-write.png
+    - assets/pawket-dashboard/luna-peeking.png
+    - assets/pawket-dashboard/mochi-peeking.png
 
   fonts:
     - family: Fredoka

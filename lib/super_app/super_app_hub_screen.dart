@@ -84,51 +84,57 @@ class SuperAppHubScreen extends StatelessWidget {
                 children: [
                   // Clean header with shared Pawket profile name editor.
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF0EDE5),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(
-                          Icons.apps_rounded,
-                          color: Color(0xFF232325),
-                          size: 22,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Pawket',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: 'Fredoka',
+                                fontSize: 28,
+                                fontWeight: FontWeight.w700,
+                                height: 1.1,
+                                color: Color(0xFF232325),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Hi, $name! Choose who to visit today',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: 'Fredoka',
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF6F6D66),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 14),
-                      const Expanded(
-                        child: Text(
-                          'Pawket',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: 'Fredoka',
-                            fontSize: 25,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF232325),
-                          ),
-                        ),
-                      ),
+                      const SizedBox(width: 12),
                       Material(
                         color: const Color(0xFFF0EDE5),
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(20),
                         child: InkWell(
                           onTap: () => _editName(context),
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(20),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
+                              horizontal: 14,
+                              vertical: 9,
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 ConstrainedBox(
                                   constraints:
-                                      const BoxConstraints(maxWidth: 110),
+                                      const BoxConstraints(maxWidth: 108),
                                   child: Text(
                                     name,
                                     maxLines: 1,
@@ -141,7 +147,7 @@ class SuperAppHubScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 5),
+                                const SizedBox(width: 6),
                                 const Icon(
                                   Icons.edit_rounded,
                                   size: 14,
@@ -154,24 +160,9 @@ class SuperAppHubScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 58),
-                    child: Text(
-                      'Hi, $name! Choose who to visit today',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: 'Fredoka',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF6F6D66),
-                      ),
-                    ),
-                  ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
 
-              // Stacked colorful banner deck inspired by the attached peg.
+              // Stacked colorful banner deck.
               Expanded(
                 child: SingleChildScrollView(
                   child: ClipRRect(
@@ -184,54 +175,38 @@ class SuperAppHubScreen extends StatelessWidget {
                               'Your cat for payday, budget & wishlist',
                           backgroundColor: const Color(0xFF1D6BD1),
                           pillColor: const Color(0xFF56A8FF),
-                          height: 158,
+                          height: 184,
                           onTap: onOpenPawket,
                           illustration: Positioned(
-                            right: 10,
-                            bottom: -8,
+                            right: 4,
+                            bottom: -30,
                             child: Image.asset(
-                              'assets/cat-wave.png',
-                              width: 122,
-                              height: 122,
+                              'assets/pawket-dashboard/luna-peeking.png',
+                              width: 176,
+                              height: 234,
                               fit: BoxFit.contain,
+                              alignment: Alignment.bottomRight,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 10),
                         _HubCategoryCard(
                           badgeLabel: 'Mochi',
                           description:
                               'Your bunny for period days, symptoms & moods',
                           backgroundColor: const Color(0xFFC2186A),
                           pillColor: const Color(0xFFFF5E9C),
-                          height: 158,
+                          height: 184,
                           onTap: onOpenPeriodTracker,
                           illustration: Positioned(
-                            right: 10,
-                            bottom: -8,
+                            right: 4,
+                            bottom: -30,
                             child: Image.asset(
-                              'assets/mochi/mochi-happy.png',
-                              width: 122,
-                              height: 122,
+                              'assets/pawket-dashboard/mochi-peeking.png',
+                              width: 176,
+                              height: 234,
                               fit: BoxFit.contain,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        _HubCategoryCard(
-                          badgeLabel: 'Coming soon',
-                          description:
-                              'More Pawket friends will join soon',
-                          backgroundColor: const Color(0xFF8C7355),
-                          pillColor: const Color(0xFFC0A784),
-                          height: 132,
-                          onTap: null,
-                          illustration: const Positioned(
-                            right: -6,
-                            bottom: -14,
-                            child: CustomPaint(
-                              size: Size(118, 118),
-                              painter: _ComingSoonCharacterPainter(),
+                              alignment: Alignment.bottomRight,
                             ),
                           ),
                         ),
@@ -290,10 +265,10 @@ class _HubCategoryCard extends StatelessWidget {
 
               // Left column: pill badge + short description (never overflows).
               Positioned(
-                left: 20,
-                top: 22,
-                right: 132,
-                bottom: 18,
+                left: 22,
+                top: 24,
+                right: 164,
+                bottom: 20,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -342,54 +317,4 @@ class _HubCategoryCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Playful round peeking character for the Coming Soon card.
-class _ComingSoonCharacterPainter extends CustomPainter {
-  const _ComingSoonCharacterPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final circlePaint = Paint()..color = const Color(0xFFC0A27A);
-    final linePaint = Paint()
-      ..color = const Color(0xFF23201B)
-      ..strokeWidth = 2.6
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-
-    canvas.drawCircle(
-      Offset(size.width * 0.62, size.height * 0.56),
-      52,
-      circlePaint,
-    );
-
-    // Little peeking eyes rotated slightly like the peg's bottom card.
-    final white = Paint()..color = Colors.white;
-    final pupil = Paint()..color = const Color(0xFF23201B);
-    final e1 = Offset(size.width * 0.48, size.height * 0.48);
-    final e2 = Offset(size.width * 0.55, size.height * 0.60);
-    canvas.drawOval(
-      Rect.fromCenter(center: e1, width: 14, height: 10),
-      white,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(center: e2, width: 14, height: 10),
-      white,
-    );
-    canvas.drawCircle(e1.translate(-2, 0), 3.2, pupil);
-    canvas.drawCircle(e2.translate(-2, 0), 3.2, pupil);
-
-    final smile = Path()
-      ..moveTo(size.width * 0.61, size.height * 0.45)
-      ..quadraticBezierTo(
-        size.width * 0.72,
-        size.height * 0.52,
-        size.width * 0.65,
-        size.height * 0.63,
-      );
-    canvas.drawPath(smile, linePaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
