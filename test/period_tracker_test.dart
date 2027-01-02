@@ -124,10 +124,17 @@ void main() {
     await tester.tap(find.text('Month'));
     await tester.pumpAndSettle();
 
-    // Switch to Profile: shared name "Aria" appears inside Mochi!
+    // Switch to Profile: shared name "Aria" appears read-only + Period Overview is shown.
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Aria'), findsOneWidget);
+    expect(find.text('Period Overview'), findsOneWidget);
+    expect(find.byTooltip('Edit name'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Back to Pawket'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Back to Pawket'));
     await tester.pumpAndSettle();
     expect(find.text('Pawket'), findsOneWidget);

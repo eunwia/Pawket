@@ -103,35 +103,41 @@ class _PeriodTrackerShellState extends State<PeriodTrackerShell> {
                   ),
                 ),
                 Expanded(
-                  child: IndexedStack(
-                    index: _tabIndex,
-                    children: [
-                      PeriodCalendarScreen(
-                        store: widget.store,
-                        selectedDate: _selectedDate,
-                        initialEditMode: _calendarEditMode,
-                        onSelectDate: (d) => setState(() => _selectedDate = d),
-                        onClose: () => setState(() {
-                          _tabIndex = 1;
-                          _calendarEditMode = false;
-                        }),
-                      ),
-                      PeriodHomeScreen(
-                        store: widget.store,
-                        selectedDate: _selectedDate,
-                        onSelectDate: (d) => setState(() => _selectedDate = d),
-                        onOpenCalendarEdit: () => setState(() {
-                          _calendarEditMode = true;
-                          _tabIndex = 0;
-                        }),
-                        onBackToHub: widget.onBackToHub,
-                      ),
-                      PeriodProfileScreen(
-                        store: widget.store,
-                        profileStore: widget.profileStore,
-                        onBackToHub: widget.onBackToHub,
-                      ),
-                    ],
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: IndexedStack(
+                      index: _tabIndex,
+                      children: [
+                        PeriodCalendarScreen(
+                          store: widget.store,
+                          selectedDate: _selectedDate,
+                          initialEditMode: _calendarEditMode,
+                          onSelectDate: (d) =>
+                              setState(() => _selectedDate = d),
+                          onClose: () => setState(() {
+                            _tabIndex = 1;
+                            _calendarEditMode = false;
+                          }),
+                        ),
+                        PeriodHomeScreen(
+                          store: widget.store,
+                          selectedDate: _selectedDate,
+                          onSelectDate: (d) =>
+                              setState(() => _selectedDate = d),
+                          onOpenCalendarEdit: () => setState(() {
+                            _calendarEditMode = true;
+                            _tabIndex = 0;
+                          }),
+                          onBackToHub: widget.onBackToHub,
+                        ),
+                        PeriodProfileScreen(
+                          store: widget.store,
+                          profileStore: widget.profileStore,
+                          onBackToHub: widget.onBackToHub,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],

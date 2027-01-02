@@ -246,14 +246,18 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
                 ),
               ),
             Expanded(
-              child: AnimatedBuilder(
-                animation: widget.store,
-                builder: (context, _) {
-                  return IndexedStack(
-                    index: _tabIndex,
-                    children: List.generate(5, _buildTab),
-                  );
-                },
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: widget.onBackToHub != null,
+                child: AnimatedBuilder(
+                  animation: widget.store,
+                  builder: (context, _) {
+                    return IndexedStack(
+                      index: _tabIndex,
+                      children: List.generate(5, _buildTab),
+                    );
+                  },
+                ),
               ),
             ),
           ],
